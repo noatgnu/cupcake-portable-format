@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable sample pool, record schema version 1",
+  "type": "object",
+  "required": [
+    "id",
+    "sourceServerId",
+    "metadataTableServerId",
+    "poolName",
+    "pooledOnlySamples",
+    "pooledAndIndependentSamples",
+    "isReference",
+    "totalSamples"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "sourceServerId": {
+      "$ref": "#/$defs/serverId"
+    },
+    "metadataTableId": {
+      "$ref": "#/$defs/optionalUuid"
+    },
+    "metadataTableServerId": {
+      "$ref": "#/$defs/serverId"
+    },
+    "poolName": {
+      "type": "string"
+    },
+    "poolDescription": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pooledOnlySamples": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647
+      }
+    },
+    "pooledAndIndependentSamples": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647
+      }
+    },
+    "isReference": {
+      "type": "boolean"
+    },
+    "sdrfValue": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "totalSamples": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "optionalUuid": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "serverId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$"
+    }
+  }
+}

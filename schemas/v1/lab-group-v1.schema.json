@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable lab group, record schema version 1",
+  "type": "object",
+  "required": [
+    "id",
+    "sourceServerId",
+    "name",
+    "isActive",
+    "allowMemberInvites",
+    "allowProcessJobs",
+    "memberCount",
+    "subGroupsCount",
+    "isCreator",
+    "isMember",
+    "canInvite",
+    "canManage",
+    "canProcessJobs"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "sourceServerId": {
+      "$ref": "#/$defs/serverId"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parentGroupId": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "parentGroupServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "parentGroupName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "fullPathNames": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "creatorServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "creatorName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "isActive": {
+      "type": "boolean"
+    },
+    "allowMemberInvites": {
+      "type": "boolean"
+    },
+    "allowProcessJobs": {
+      "type": "boolean"
+    },
+    "memberCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "subGroupsCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "isCreator": {
+      "type": "boolean"
+    },
+    "isMember": {
+      "type": "boolean"
+    },
+    "canInvite": {
+      "type": "boolean"
+    },
+    "canManage": {
+      "type": "boolean"
+    },
+    "canProcessJobs": {
+      "type": "boolean"
+    },
+    "createdAtUnixMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "updatedAtUnixMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "serverId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$"
+    },
+    "optionalServerId": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/serverId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

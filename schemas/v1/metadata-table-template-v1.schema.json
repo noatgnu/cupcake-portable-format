@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable metadata table template, record schema version 1",
+  "type": "object",
+  "required": [
+    "id",
+    "sourceServerId",
+    "name",
+    "visibility",
+    "isDefault",
+    "columnCount",
+    "canEdit",
+    "canDelete",
+    "schemaNames"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "sourceServerId": {
+      "$ref": "#/$defs/serverId"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ownerUsername": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "visibility": {
+      "type": "string"
+    },
+    "isDefault": {
+      "type": "boolean"
+    },
+    "columnCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "labGroupId": {
+      "$ref": "#/$defs/optionalUuid"
+    },
+    "labGroupServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "canEdit": {
+      "type": "boolean"
+    },
+    "canDelete": {
+      "type": "boolean"
+    },
+    "schemaNames": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "createdAtUnixMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "updatedAtUnixMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "optionalUuid": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "serverId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$"
+    },
+    "optionalServerId": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/serverId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

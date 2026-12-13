@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable step variation, record schema version 1",
+  "type": "object",
+  "required": [
+    "id",
+    "sourceServerId",
+    "stepServerId",
+    "description",
+    "durationSeconds"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "sourceServerId": {
+      "$ref": "#/$defs/serverId"
+    },
+    "stepId": {
+      "$ref": "#/$defs/optionalUuid"
+    },
+    "stepServerId": {
+      "$ref": "#/$defs/serverId"
+    },
+    "sessionId": {
+      "$ref": "#/$defs/optionalUuid"
+    },
+    "sessionServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "description": {
+      "type": "string"
+    },
+    "durationSeconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "optionalUuid": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "serverId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$"
+    },
+    "optionalServerId": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/serverId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

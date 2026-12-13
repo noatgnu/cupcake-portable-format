@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable payload manifest, container version 1",
+  "type": "object",
+  "required": ["version", "recordSchemaVersion", "metadata", "entries"],
+  "properties": {
+    "version": { "const": 1 },
+    "recordSchemaVersion": { "const": 1 },
+    "metadata": {
+      "type": "object",
+      "required": ["platform", "appVersion", "schemaVersion", "excludedAttachments"],
+      "properties": {
+        "platform": { "enum": ["apple", "android"] },
+        "appVersion": { "type": "string" },
+        "schemaVersion": { "type": "string" },
+        "excludedAttachments": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/uuid" }
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "identifier", "byteCount", "sha256"],
+        "properties": {
+          "kind": { "enum": ["records", "attachment"] },
+          "identifier": { "type": "string" },
+          "byteCount": { "type": "integer", "minimum": 0, "maximum": 68719476736 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        },
+        "if": {
+          "properties": { "kind": { "const": "records" } }
+        },
+        "then": {
+          "properties": {
+            "identifier": { "type": "string", "pattern": "^[a-z0-9_]{1,64}$" }
+          }
+        },
+        "else": {
+          "properties": {
+            "identifier": { "$ref": "#/$defs/uuid" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    }
+  }
+}

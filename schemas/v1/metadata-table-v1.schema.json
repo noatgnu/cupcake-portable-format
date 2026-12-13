@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable metadata table, record schema version 1",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "sampleCount",
+    "canEdit",
+    "columns"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "sourceServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "cacheKey": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sampleCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ownerUsername": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "labGroupName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "isPublished": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "canEdit": {
+      "type": "boolean"
+    },
+    "instrumentJobId": {
+      "$ref": "#/$defs/optionalUuid"
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "columnPosition",
+          "notApplicable",
+          "notAvailable",
+          "mandatory",
+          "hidden",
+          "readonly",
+          "staffOnly",
+          "modifiers"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/uuid"
+          },
+          "sourceServerId": {
+            "$ref": "#/$defs/optionalServerId"
+          },
+          "localTempColumnId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|-[1-9][0-9]{0,18})$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "columnPosition": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notApplicable": {
+            "type": "boolean"
+          },
+          "notAvailable": {
+            "type": "boolean"
+          },
+          "mandatory": {
+            "type": "boolean"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "readonly": {
+            "type": "boolean"
+          },
+          "ontologyType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "staffOnly": {
+            "type": "boolean"
+          },
+          "modifiers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "samples",
+                "value"
+              ],
+              "properties": {
+                "samples": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "optionalUuid": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "serverId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$"
+    },
+    "optionalServerId": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/serverId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

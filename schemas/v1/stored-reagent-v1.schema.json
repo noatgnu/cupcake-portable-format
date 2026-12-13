@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable stored reagent, record schema version 1",
+  "type": "object",
+  "required": [
+    "id",
+    "quantity",
+    "shareable",
+    "accessAll",
+    "accessUserServerIds",
+    "accessLabGroupServerIds",
+    "notifyOnLowStock",
+    "createdAtUnixMs"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "sourceServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "reagentId": {
+      "$ref": "#/$defs/optionalUuid"
+    },
+    "reagentServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "reagentName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reagentUnit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "storageObjectId": {
+      "$ref": "#/$defs/optionalUuid"
+    },
+    "storageObjectServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "storageObjectName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "quantity": {
+      "type": "number"
+    },
+    "currentQuantity": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "barcode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "expirationDate": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "lowStockThreshold": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "molecularWeight": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "shareable": {
+      "type": "boolean"
+    },
+    "accessAll": {
+      "type": "boolean"
+    },
+    "accessUserServerIds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/serverId"
+      }
+    },
+    "accessLabGroupServerIds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/serverId"
+      }
+    },
+    "notifyOnLowStock": {
+      "type": "boolean"
+    },
+    "pngBase64": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "metadataTableServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "createdAtUnixMs": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "updatedAtUnixMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "optionalUuid": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "serverId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$"
+    },
+    "optionalServerId": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/serverId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

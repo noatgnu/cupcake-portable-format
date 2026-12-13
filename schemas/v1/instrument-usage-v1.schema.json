@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable instrument usage, record schema version 1",
+  "type": "object",
+  "required": [
+    "id",
+    "instrumentServerId",
+    "description",
+    "approved",
+    "maintenance"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "sourceServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "instrumentId": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "instrumentServerId": {
+      "$ref": "#/$defs/serverId"
+    },
+    "instrumentName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "timeStartedIso": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "timeEndedIso": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "timeStartedUnixMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "timeEndedUnixMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "description": {
+      "type": "string"
+    },
+    "approved": {
+      "type": "boolean"
+    },
+    "maintenance": {
+      "type": "boolean"
+    },
+    "createdAtUnixMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "serverId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$"
+    },
+    "optionalServerId": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/serverId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

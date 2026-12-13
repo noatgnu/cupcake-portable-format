@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable protocol, record schema version 1",
+  "type": "object",
+  "required": ["id", "title", "enabled", "isLocallyAuthored", "createdAtUnixMs", "updatedAtUnixMs", "source", "sections"],
+  "properties": {
+    "id": { "$ref": "#/$defs/uuid" },
+    "title": { "type": "string" },
+    "description": { "type": ["string", "null"] },
+    "enabled": { "type": "boolean" },
+    "isLocallyAuthored": { "type": "boolean" },
+    "createdAtUnixMs": { "$ref": "#/$defs/timestamp" },
+    "updatedAtUnixMs": { "$ref": "#/$defs/timestamp" },
+    "source": {
+      "type": "object",
+      "properties": {
+        "serverId": { "$ref": "#/$defs/optionalServerId" },
+        "ownerServerId": { "$ref": "#/$defs/optionalServerId" },
+        "editorServerIds": { "$ref": "#/$defs/optionalServerIds" },
+        "viewerServerIds": { "$ref": "#/$defs/optionalServerIds" }
+      }
+    },
+    "sections": { "type": "array", "items": { "$ref": "#/$defs/section" } }
+  },
+  "$defs": {
+    "uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "serverId": { "type": "string", "pattern": "^[1-9][0-9]{0,18}$" },
+    "optionalServerId": { "oneOf": [{ "$ref": "#/$defs/serverId" }, { "type": "null" }] },
+    "optionalServerIds": { "type": ["array", "null"], "items": { "$ref": "#/$defs/serverId" } },
+    "timestamp": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+    "order": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+    "durationSeconds": { "type": ["integer", "null"], "minimum": -2147483648, "maximum": 2147483647 },
+    "section": {
+      "type": "object",
+      "required": ["id", "order", "steps"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "sourceServerId": { "$ref": "#/$defs/optionalServerId" },
+        "description": { "type": ["string", "null"] },
+        "order": { "$ref": "#/$defs/order" },
+        "durationSeconds": { "$ref": "#/$defs/durationSeconds" },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["id", "description", "order"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "sourceServerId": { "$ref": "#/$defs/optionalServerId" },
+        "description": { "type": "string" },
+        "order": { "$ref": "#/$defs/order" },
+        "durationSeconds": { "$ref": "#/$defs/durationSeconds" }
+      }
+    }
+  }
+}

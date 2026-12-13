@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable instrument job, record schema version 1",
+  "type": "object",
+  "required": [
+    "id",
+    "jobType",
+    "status",
+    "staffServerIds",
+    "staffUsernames",
+    "canEditStaffOnlyColumns",
+    "createdAtUnixMs",
+    "updatedAtUnixMs"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "sourceServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "jobName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "jobType": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "projectId": {
+      "$ref": "#/$defs/optionalUuid"
+    },
+    "projectServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "instrumentId": {
+      "$ref": "#/$defs/optionalUuid"
+    },
+    "instrumentServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "labGroupId": {
+      "$ref": "#/$defs/optionalUuid"
+    },
+    "labGroupServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "labGroupName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "submittedAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "completedAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "metadataTableServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "metadataTableName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "staffServerIds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/serverId"
+      }
+    },
+    "staffUsernames": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "canEditStaffOnlyColumns": {
+      "type": "boolean"
+    },
+    "funder": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "costCenter": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ownerServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "ownerUsername": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "isLocallyAuthored": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "createdAtUnixMs": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "updatedAtUnixMs": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "optionalUuid": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "serverId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$"
+    },
+    "optionalServerId": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/serverId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

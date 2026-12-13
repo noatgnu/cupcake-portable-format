@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable annotation, record schema version 1",
+  "type": "object",
+  "required": [
+    "id",
+    "sessionId",
+    "annotationType",
+    "text",
+    "order",
+    "scratched",
+    "createdAtUnixMs"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "sourceServerId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[1-9][0-9]{0,18}$"
+    },
+    "sessionId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "stepId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "annotationType": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "order": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "scratched": {
+      "type": "boolean"
+    },
+    "createdAtUnixMs": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "transcription": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "language": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "translation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sourceInstrumentUsageId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[1-9][0-9]{0,18}$"
+    },
+    "attachment": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "id",
+        "origin"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "origin": {
+          "enum": [
+            "pendingLocal",
+            "server"
+          ]
+        },
+        "fileExtension": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9]{1,12}$"
+        }
+      }
+    }
+  }
+}

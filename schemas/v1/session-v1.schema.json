@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable session, record schema version 1",
+  "type": "object",
+  "required": ["id", "enabled", "status", "createdAtUnixMs", "protocolIds", "source"],
+  "properties": {
+    "id": { "$ref": "#/$defs/uuid" },
+    "name": { "type": ["string", "null"] },
+    "enabled": { "type": "boolean" },
+    "isRunning": { "type": ["boolean", "null"] },
+    "isLocallyAuthored": { "type": ["boolean", "null"] },
+    "status": { "type": "string" },
+    "createdAtUnixMs": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+    "protocolIds": { "type": "array", "items": { "$ref": "#/$defs/uuid" } },
+    "source": {
+      "type": "object",
+      "required": ["protocolServerIds"],
+      "properties": {
+        "serverId": { "$ref": "#/$defs/optionalServerId" },
+        "uniqueId": { "type": ["string", "null"] },
+        "protocolServerIds": { "type": "array", "items": { "$ref": "#/$defs/serverId" } },
+        "projectServerIds": { "$ref": "#/$defs/optionalServerIds" },
+        "ownerServerId": { "$ref": "#/$defs/optionalServerId" },
+        "editorServerIds": { "$ref": "#/$defs/optionalServerIds" },
+        "viewerServerIds": { "$ref": "#/$defs/optionalServerIds" }
+      }
+    }
+  },
+  "$defs": {
+    "uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "serverId": { "type": "string", "pattern": "^[1-9][0-9]{0,18}$" },
+    "optionalServerId": { "oneOf": [{ "$ref": "#/$defs/serverId" }, { "type": "null" }] },
+    "optionalServerIds": { "type": ["array", "null"], "items": { "$ref": "#/$defs/serverId" } }
+  }
+}

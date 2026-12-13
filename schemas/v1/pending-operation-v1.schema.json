@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable pending operation, record schema version 1",
+  "type": "object",
+  "required": [
+    "id",
+    "sourcePlatform",
+    "operation",
+    "targetKind",
+    "relatedId",
+    "sourceState",
+    "dispatch",
+    "retryCount",
+    "createdAtUnixMs",
+    "sequence"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "sourcePlatform": {
+      "enum": [
+        "apple",
+        "android"
+      ]
+    },
+    "operation": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_]{1,100}$"
+    },
+    "targetKind": {
+      "enum": [
+        "local",
+        "server"
+      ]
+    },
+    "relatedId": {
+      "type": "string"
+    },
+    "payloadBase64": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "contentEncoding": "base64",
+      "maxLength": 22369624
+    },
+    "sourceState": {
+      "enum": [
+        "pending",
+        "failed"
+      ]
+    },
+    "dispatch": {
+      "const": "paused"
+    },
+    "retryCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "createdAtUnixMs": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "sequence": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+    }
+  },
+  "if": {
+    "properties": {
+      "targetKind": {
+        "const": "local"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "relatedId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "relatedId": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      }
+    }
+  }
+}

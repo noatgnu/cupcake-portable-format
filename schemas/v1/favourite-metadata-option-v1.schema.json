@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable favourite metadata option, record schema version 1",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "type",
+    "isGlobal",
+    "pendingDeletion"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "sourceServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "name": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "value": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "displayValue": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "userServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "userUsername": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "labGroupId": {
+      "$ref": "#/$defs/optionalUuid"
+    },
+    "labGroupServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "labGroupName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "isGlobal": {
+      "type": "boolean"
+    },
+    "pendingDeletion": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "optionalUuid": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "serverId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$"
+    },
+    "optionalServerId": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/serverId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

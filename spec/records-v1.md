@@ -1,0 +1,113 @@
+# Record Schema Specification (Version 1)
+
+Record schema version 1 defines 28 logical record tables stored as UTF-8 newline-delimited JSON (NDJSON, one JSON object
+per non-empty line) inside `records/<table_name>.ndjson`.
+
+All 28 tables have normative JSON Schemas (Draft 2020-12) in `schemas/v1/`.
+
+## Supported record tables
+
+| Table identifier (`records/<id>.ndjson`) | Schema file | Required uniqueness key |
+| --- | --- | --- |
+| `notebook_provenance` | `notebook-provenance-v1.schema.json` | `id` (at most 1 record per notebook) |
+| `projects` | `project-v1.schema.json` | `id` |
+| `lab_groups` | `lab-group-v1.schema.json` | `id` |
+| `storage_objects` | `storage-object-v1.schema.json` | `id` |
+| `stored_reagents` | `stored-reagent-v1.schema.json` | `id` |
+| `reagent_actions` | `reagent-action-v1.schema.json` | `id` |
+| `stored_reagent_annotations` | `stored-reagent-annotation-v1.schema.json` | `id` |
+| `reagent_subscriptions` | `reagent-subscription-v1.schema.json` | `id` |
+| `instruments` | `instrument-v1.schema.json` | `id` |
+| `instrument_usages` | `instrument-usage-v1.schema.json` | `id` |
+| `maintenance_logs` | `maintenance-log-v1.schema.json` | `id` |
+| `instrument_jobs` | `instrument-job-v1.schema.json` | `id` |
+| `instrument_job_annotations` | `instrument-job-annotation-v1.schema.json` | `id` |
+| `metadata_tables` | `metadata-table-v1.schema.json` | `id` |
+| `metadata_table_templates` | `metadata-table-template-v1.schema.json` | `id` |
+| `favourite_metadata_options` | `favourite-metadata-option-v1.schema.json` | `id` |
+| `sample_pools` | `sample-pool-v1.schema.json` | `id` |
+| `sessions` | `session-v1.schema.json` | `id` |
+| `protocols` | `protocol-v1.schema.json` | `id` (plus section & step IDs across protocols) |
+| `protocol_ratings` | `protocol-rating-v1.schema.json` | `id` |
+| `step_variations` | `step-variation-v1.schema.json` | `id` |
+| `reagents` | `reagent-v1.schema.json` | `id` |
+| `step_reagents` | `step-reagent-v1.schema.json` | `id` |
+| `annotations` | `annotation-v1.schema.json` | `id` |
+| `annotation_folders` | `annotation-folder-v1.schema.json` | `id` |
+| `folder_annotations` | `folder-annotation-v1.schema.json` | `id` |
+| `time_keepers` | `time-keeper-v1.schema.json` | `id` |
+| `pending_operations` | `pending-operation-v1.schema.json` | `id` |
+
+Readers MUST reject any `records` entry whose identifier is not in the table above with `unsupportedRecordType`.
+
+## General conventions
+
+- **Notebook-local UUIDs**: Canonical lowercase RFC 4122 UUIDs (`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`).
+- **Source server IDs**: Positive signed 64-bit decimal strings (`^[1-9][0-9]{0,18}$`) stored separately from notebook-local
+  UUIDs so JSON parsers without 64-bit integer precision never lose bits.
+- **Timestamps**: Unix milliseconds in the exact IEEE-754 integer range `[-9007199254740991, 9007199254740991]`, or
+  ISO-8601 strings where explicitly defined by the schema.
+- **Secrets excluded**: Passwords, access tokens, API keys, and metadata table `shareToken` secrets MUST NOT be written
+  into any record table.
+
+## Deterministic UUID v3 derivations
+
+For server-keyed entities that do not carry a native local UUID on both clients, both Apple and Android derive the
+notebook-local UUID as an RFC 4122 version 3 (MD5-based) UUID from the UTF-8 string below (using the MD5 digest with
+version nibble `3` and RFC 4122 variant bits `10xx`):
+
+| Entity | Input UTF-8 string |
+| --- | --- |
+| Lab group | `cupcake:portable:v1:lab-group:<serverId>` |
+| Storage object | `cupcake:portable:v1:storage-object:<serverId>` |
+| Instrument | `cupcake:portable:v1:instrument:<serverId>` |
+| Stored reagent annotation | `cupcake:portable:v1:stored-reagent-annotation:<serverId>` |
+| Reagent subscription | `cupcake:portable:v1:reagent-subscription:<serverId>` |
+| Maintenance log | `cupcake:portable:v1:maintenance-log:<serverId>` |
+| Instrument job annotation | `cupcake:portable:v1:instrument-job-annotation:<serverId>` |
+| Android step reagent definition | `cupcake:portable:v1:android:step-reagent:<linkUuid>` |
+
+## Cross-record referential integrity
+
+Restore validators MUST check all of the following before publishing a restored notebook:
+
+1. **Uniqueness**: No duplicate `id` within any record table, and no duplicate section `id` or step `id` across all
+   protocols.
+2. **Sessions -> Protocols**: Every UUID in `session.protocolIds` MUST exist in `protocols`.
+3. **Step reagents -> Steps & Reagents**: `stepId` MUST exist in a protocol step and `reagentId` MUST exist in
+   `reagents`.
+4. **Step variations -> Steps**: `stepId` MUST exist in a protocol step.
+5. **Protocol ratings -> Protocols**: `protocolId` MUST exist in `protocols`.
+6. **Annotations -> Sessions & Steps**: `sessionId` MUST exist in `sessions`; when `stepId` is non-null, it MUST exist
+   in a protocol step.
+7. **Annotation folders -> Sessions & Parent folders**: When `sessionId` is non-null, it MUST exist in `sessions`; when
+   `parentFolderId` is non-null, it MUST exist in `annotation_folders`.
+8. **Folder annotations -> Folders**: `folderId` MUST exist in `annotation_folders`.
+9. **Time keepers -> Sessions & Steps**: `sessionId` MUST exist in `sessions`; when `stepId` is non-null, it MUST exist
+   in a protocol step.
+10. **Storage objects -> Parent storage**: When `parentStorageObjectId` is non-null, it MUST exist in `storage_objects`.
+11. **Lab groups -> Parent group**: When `parentGroupId` is non-null, it MUST exist in `lab_groups`.
+12. **Stored reagents -> Storage & Reagents**: When `storageObjectId` is non-null, it MUST exist in `storage_objects`;
+    when `reagentId` is non-null, it MUST exist in `reagents`.
+13. **Reagent actions / annotations / subscriptions -> Stored reagents**: `storedReagentId` MUST exist in
+    `stored_reagents`.
+14. **Instrument usages / maintenance logs -> Instruments**: When `instrumentId` is non-null, it MUST exist in
+    `instruments`.
+15. **Instrument jobs -> References**: When non-null, `projectId`, `instrumentId`, and `labGroupId` MUST exist in their
+    respective tables.
+16. **Metadata tables -> Instrument jobs**: When `instrumentJobId` is non-null, it MUST exist in `instrument_jobs`.
+17. **Instrument job annotations -> Instrument jobs**: `instrumentJobId` MUST exist in `instrument_jobs`.
+18. **Sample pools -> Metadata tables**: When `metadataTableId` is non-null, it MUST exist in `metadata_tables`.
+
+## Attachment coverage rules
+
+1. For every annotation with a non-null `attachment`:
+   - If `attachment.origin == "pendingLocal"`, `attachments/<annotation.id>.bin` MUST exist in the payload entries.
+     Missing bytes MUST fail with `missingAttachment`.
+   - If `attachment.origin == "server"`, `attachments/<annotation.id>.bin` MUST either exist in the payload entries OR
+     `<annotation.id>` MUST appear in `manifest.metadata.excludedAttachments`. If neither is true, fail with
+     `missingAttachment`.
+2. For every `pending_operations` record representing a queued media upload whose `targetKind == "local"`, the
+   corresponding attachment bytes MUST exist in the payload entries.
+3. Every `pending_operations` record MUST have `dispatch == "paused"`. Restored notebooks MUST keep these operations
+   outside the live sync outbox until explicit user reconciliation.
