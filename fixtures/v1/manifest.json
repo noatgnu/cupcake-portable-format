@@ -1,5 +1,5 @@
 {
-  "contractVersion": "1.0.0",
+  "contractVersion": "1.1.0",
   "envelopeVersion": 1,
   "payloadVersion": 1,
   "recordSchemaVersion": 1,
@@ -52,6 +52,13 @@
       "file": "positive/notebook-minimal-optional-omitted-v1.cupcakebackup",
       "passphrase": "cupcake-v1-conformance",
       "expectedFile": "positive/notebook-minimal-optional-omitted-v1.expected.json"
+    },
+    {
+      "id": "notebook-authorship-v1-1",
+      "kind": "notebook",
+      "file": "positive/notebook-authorship-v1-1.cupcakebackup",
+      "passphrase": "cupcake-v1-conformance",
+      "expectedFile": "positive/notebook-authorship-v1-1.expected.json"
     }
   ],
   "negative": [

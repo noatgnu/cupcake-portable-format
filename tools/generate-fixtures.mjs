@@ -33,7 +33,7 @@ function writeBin(dir, name, buf) {
   fs.writeFileSync(path.join(dir, name), buf);
 }
 
-function buildFullNotebookSources() {
+function buildFullNotebookSources(transformTables = (tables) => tables) {
   const ts = 1765632000000;
   const ids = {
     provenance: "10000000-0000-4000-8000-000000000001",
@@ -638,7 +638,8 @@ function buildFullNotebookSources() {
     ]
   };
 
-  const sources = Object.entries(tables).map(([identifier, rows]) => ({
+  const finalTables = transformTables(tables);
+  const sources = Object.entries(finalTables).map(([identifier, rows]) => ({
     kind: "records",
     identifier,
     data: ndjson(rows)
@@ -653,13 +654,34 @@ function buildFullNotebookSources() {
     excludedAttachments: [ids.annServerExcluded]
   };
 
-  const expectedCounts = Object.fromEntries(Object.entries(tables).map(([k, v]) => [k, v.length]));
+  const expectedCounts = Object.fromEntries(Object.entries(finalTables).map(([k, v]) => [k, v.length]));
   const expectedAttachments = {
     [ids.annLocalPhoto]: sha256Hex(localPhotoBytes),
     [ids.annServerBundled]: sha256Hex(serverAudioBytes)
   };
 
   return { metadata, sources, ids, expectedCounts, expectedAttachments };
+}
+
+function withAuthorship(tables) {
+  const jane = { serverId: "3", username: "jane.doe" };
+  const john = { serverId: "4", username: "john.doe" };
+  const created = (row, author) =>
+    row.sourceServerId ? { ...row, createdByServerId: author.serverId, createdByUsername: author.username } : row;
+  const owned = (row, author) =>
+    row.source?.serverId
+      ? { ...row, source: { ...row.source, ownerServerId: author.serverId, ownerUsername: author.username } }
+      : row;
+  return {
+    ...tables,
+    annotations: tables.annotations.map((row, index) => created(row, index % 2 === 0 ? jane : john)),
+    stored_reagent_annotations: tables.stored_reagent_annotations.map((row) => created(row, john)),
+    reagent_actions: tables.reagent_actions.map((row) => created(row, jane)),
+    time_keepers: tables.time_keepers.map((row) => created(row, jane)),
+    instrument_usages: tables.instrument_usages.map((row) => created(row, john)),
+    sessions: tables.sessions.map((row) => owned(row, jane)),
+    protocols: tables.protocols.map((row) => owned(row, jane))
+  };
 }
 
 function generate() {
@@ -689,6 +711,28 @@ function generate() {
         recordCounts: full.expectedCounts,
         attachmentsSha256: full.expectedAttachments,
         excludedAttachments: full.metadata.excludedAttachments
+      },
+      null,
+      2
+    ) + "\n"
+  );
+
+  const authored = buildFullNotebookSources(withAuthorship);
+  const authoredPayload = packPayload(authored.metadata, authored.sources);
+  const authoredBackup = encryptEnvelope(authoredPayload, TEST_PASSPHRASE, {
+    salt: FIXED_SALT,
+    noncePrefix: Buffer.from("c0c1c2c3c4c5c6c7", "hex")
+  });
+  writeBin(POS_DIR, "notebook-authorship-v1-1.cupcakebackup", authoredBackup);
+  fs.writeFileSync(
+    path.join(POS_DIR, "notebook-authorship-v1-1.expected.json"),
+    JSON.stringify(
+      {
+        recordSchemaVersion: 1,
+        platform: "apple",
+        recordCounts: authored.expectedCounts,
+        attachmentsSha256: authored.expectedAttachments,
+        excludedAttachments: authored.metadata.excludedAttachments
       },
       null,
       2
@@ -921,7 +965,7 @@ function generate() {
   );
 
   const catalog = {
-    contractVersion: "1.0.0",
+    contractVersion: "1.1.0",
     envelopeVersion: 1,
     payloadVersion: 1,
     recordSchemaVersion: 1,
@@ -974,6 +1018,13 @@ function generate() {
         file: "positive/notebook-minimal-optional-omitted-v1.cupcakebackup",
         passphrase: TEST_PASSPHRASE,
         expectedFile: "positive/notebook-minimal-optional-omitted-v1.expected.json"
+      },
+      {
+        id: "notebook-authorship-v1-1",
+        kind: "notebook",
+        file: "positive/notebook-authorship-v1-1.cupcakebackup",
+        passphrase: TEST_PASSPHRASE,
+        expectedFile: "positive/notebook-authorship-v1-1.expected.json"
       }
     ],
     negative: [

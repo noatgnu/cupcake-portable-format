@@ -50,6 +50,29 @@ Readers MUST reject any `records` entry whose identifier is not in the table abo
 - **Secrets excluded**: Passwords, access tokens, API keys, and metadata table `shareToken` secrets MUST NOT be written
   into any record table.
 
+## Authorship (contract 1.1.0)
+
+Contract 1.1.0 adds optional author fields. They are backward compatible: 1.0.0 archives omit them, and 1.0.0 readers
+skip them as unknown optional fields.
+
+| Table | Fields | Meaning |
+| --- | --- | --- |
+| `annotations` | `createdByServerId`, `createdByUsername` | The account that wrote the note on the server. |
+| `stored_reagent_annotations` | `createdByServerId`, `createdByUsername` | The account that added the document. |
+| `reagent_actions` | `createdByServerId`, `createdByUsername` | The account that recorded the action. |
+| `time_keepers` | `createdByServerId`, `createdByUsername` | The account that owns the timer. |
+| `instrument_usages` | `createdByServerId`, `createdByUsername` | The account that made the booking. |
+| `sessions` | `source.ownerUsername` | The session owner's username, next to the existing `source.ownerServerId`. |
+| `protocols` | `source.ownerUsername` | The protocol owner's username, next to the existing `source.ownerServerId`. |
+
+- Server IDs use the source server ID string convention above. Usernames are display text only.
+- Writers fill these fields only for records that reached the server, from the author the server reported. A record
+  created locally and never synced has no server author: it was written by the exporting account.
+- The exporting account is `notebook_provenance.currentUserServerId` (with `username`). No separate manifest field is
+  added.
+- Readers MUST treat an absent or `null` author as unknown, never as the exporting account, unless the record has no
+  `sourceServerId` (or, for sessions and protocols, no `source.serverId`).
+
 ## Deterministic UUID v3 derivations
 
 For server-keyed entities that do not carry a native local UUID on both clients, both Apple and Android derive the

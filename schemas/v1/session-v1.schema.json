@@ -21,6 +21,7 @@
         "protocolServerIds": { "type": "array", "items": { "$ref": "#/$defs/serverId" } },
         "projectServerIds": { "$ref": "#/$defs/optionalServerIds" },
         "ownerServerId": { "$ref": "#/$defs/optionalServerId" },
+        "ownerUsername": { "type": ["string", "null"] },
         "editorServerIds": { "$ref": "#/$defs/optionalServerIds" },
         "viewerServerIds": { "$ref": "#/$defs/optionalServerIds" }
       }

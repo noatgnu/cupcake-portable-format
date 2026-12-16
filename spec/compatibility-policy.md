@@ -27,6 +27,12 @@ Exporting `appVersion` and `schemaVersion` in `metadata` are diagnostic provenan
 - Distinguish absent optional fields from explicit `null` where the schema defines different semantics (for example,
   absent/null optional server ID arrays mean unknown, whereas `[]` means known empty).
 
+## Minor contract versions
+
+A minor contract version (`v1.1.0`, ...) only adds optional fields to v1 schemas, under the reader rule above. It keeps
+`recordSchemaVersion` at `1`, keeps every earlier fixture byte-identical, and adds new fixtures for the new fields.
+`v1.1.0` added the authorship fields described in `records-v1.md`.
+
 ## Introducing version 2 or later
 
 - Increment `recordSchemaVersion` (and add `schemas/v2/` and `fixtures/v2/`) whenever a breaking meaning change or a new

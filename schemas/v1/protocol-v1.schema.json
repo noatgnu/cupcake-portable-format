@@ -16,6 +16,7 @@
       "properties": {
         "serverId": { "$ref": "#/$defs/optionalServerId" },
         "ownerServerId": { "$ref": "#/$defs/optionalServerId" },
+        "ownerUsername": { "type": ["string", "null"] },
         "editorServerIds": { "$ref": "#/$defs/optionalServerIds" },
         "viewerServerIds": { "$ref": "#/$defs/optionalServerIds" }
       }
