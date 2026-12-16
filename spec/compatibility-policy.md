@@ -31,7 +31,8 @@ Exporting `appVersion` and `schemaVersion` in `metadata` are diagnostic provenan
 
 A minor contract version (`v1.1.0`, ...) only adds optional fields to v1 schemas, under the reader rule above. It keeps
 `recordSchemaVersion` at `1`, keeps every earlier fixture byte-identical, and adds new fixtures for the new fields.
-`v1.1.0` added the authorship fields described in `records-v1.md`.
+`v1.1.0` added the authorship fields described in `records-v1.md`. `v1.2.0` added `metadata_tables.sessionAnnotationId`
+for tables owned by a session annotation.
 
 ## Introducing version 2 or later
 

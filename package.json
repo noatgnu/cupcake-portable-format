@@ -1,6 +1,6 @@
 {
   "name": "cupcake-portable-format",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Shared portable backup format contract, JSON schemas, immutable fixtures, and conformance runner for Cupcake clients and backend.",
   "type": "module",
   "license": "MIT",

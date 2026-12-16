@@ -31,6 +31,11 @@
     "1.1.0": {
       "v1/positive/notebook-authorship-v1-1.cupcakebackup": "7cc41eb21022cea101d48052dc9d51aef051e78af62e04b0668215f231bfcb7f",
       "v1/positive/notebook-authorship-v1-1.expected.json": "4e28cfcb8c67ad574e871ac4f96ac3141c685eefd12c6d5a63688a6a621f9277"
+    },
+    "1.2.0": {
+      "v1/negative/notebook-dangling-session-annotation-table.cupcakebackup": "00c3494cc113bcf3581360b98fda546f9c3637e12735fc706110f8741bfbf7aa",
+      "v1/positive/notebook-bench-values-v1-2.cupcakebackup": "6d9b5339a0cf9cbcfac6b522c0d06784f17bb4d7394e62aae49642290995305f",
+      "v1/positive/notebook-bench-values-v1-2.expected.json": "afedaf6e07740751448e3132d04db8c893604e08971c9891dbfa4a374e62cc07"
     }
   }
 }

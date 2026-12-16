@@ -248,8 +248,10 @@ export function validateNotebookV1(manifest, files, schemas) {
     requireRef(job.instrumentId, instrumentIds, "instrument_job.instrumentId");
     requireRef(job.labGroupId, labGroupIds, "instrument_job.labGroupId");
   }
+  const sessionAnnotationIds = new Set(getTable("annotations").filter((ann) => ann.stepId == null).map((ann) => ann.id));
   for (const mt of getTable("metadata_tables")) {
     requireRef(mt.instrumentJobId, instrumentJobIds, "metadata_table.instrumentJobId");
+    requireRef(mt.sessionAnnotationId, sessionAnnotationIds, "metadata_table.sessionAnnotationId");
   }
   for (const mtt of getTable("metadata_table_templates")) {
     requireRef(mtt.labGroupId, labGroupIds, "metadata_table_template.labGroupId");

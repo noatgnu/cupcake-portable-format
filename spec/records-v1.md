@@ -77,6 +77,23 @@ skip them as unknown optional fields.
 - Readers MUST treat an absent or `null` author as unknown, never as the exporting account, unless the record has no
   `sourceServerId` (or, for sessions and protocols, no `source.serverId`).
 
+## Session annotation tables (contract 1.2.0)
+
+Contract 1.2.0 adds one optional field to `metadata_tables`:
+
+| Field | Meaning |
+| --- | --- |
+| `sessionAnnotationId` | The session annotation (an `annotations` record with a null `stepId`) that owns this table, for example the "Bench values" note Bench Mode writes structured values into. |
+
+- Absent or `null` means the table belongs to no session annotation. 1.0.0 and 1.1.0 archives omit it, and readers
+  from those versions skip it as an unknown optional field.
+- A table that has not reached the server has a null `sourceServerId`, and its columns carry `localTempColumnId`.
+  Readers keep the link even when they assign new local identifiers to the table and its columns.
+- Clients queue values for these tables as pending operations that name the column, not a column identifier, so a
+  restored archive can replay them after its tables are renumbered. Both platforms write the operation
+  `setSessionAnnotationMetadataValue` with the JSON payload `{"columnName", "value"}`, and `relatedId` is the session
+  annotation. A text session annotation queued for creation uses `createSessionTextAnnotation`.
+
 ## Deterministic UUID v3 derivations
 
 For server-keyed entities that do not carry a native local UUID on both clients, both Apple and Android derive the
@@ -125,6 +142,8 @@ Restore validators MUST check all of the following before publishing a restored 
 16. **Metadata tables -> Instrument jobs**: When `instrumentJobId` is non-null, it MUST exist in `instrument_jobs`.
 17. **Instrument job annotations -> Instrument jobs**: `instrumentJobId` MUST exist in `instrument_jobs`.
 18. **Sample pools -> Metadata tables**: When `metadataTableId` is non-null, it MUST exist in `metadata_tables`.
+19. **Metadata tables -> Session annotations** (contract 1.2.0): When `sessionAnnotationId` is non-null, it MUST exist
+    in `annotations` as a record whose `stepId` is null.
 
 ## Attachment coverage rules
 

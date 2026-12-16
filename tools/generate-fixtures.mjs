@@ -34,7 +34,9 @@ function ndjson(rows) {
 const FROZEN = loadFrozen();
 
 const INTRODUCED_IN = {
-  "notebook-authorship-v1-1": "1.1.0"
+  "notebook-authorship-v1-1": "1.1.0",
+  "notebook-bench-values-v1-2": "1.2.0",
+  "notebook-dangling-session-annotation-table": "1.2.0"
 };
 
 function writeFixture(filePath, contents) {
@@ -709,6 +711,88 @@ function withAuthorship(tables) {
   };
 }
 
+function withBenchValues(tables, annotationRef) {
+  const ts = 1765632000000;
+  const session = tables.sessions[0];
+  const noteId = "10000000-0000-4000-8000-000000000030";
+  return {
+    ...tables,
+    annotations: [
+      ...tables.annotations,
+      {
+        id: noteId,
+        sourceServerId: null,
+        sessionId: session.id,
+        stepId: null,
+        annotationType: "text",
+        text: "Bench values",
+        order: 9,
+        scratched: false,
+        createdAtUnixMs: ts + 900,
+        transcription: null,
+        language: null,
+        translation: null,
+        sourceInstrumentUsageId: null,
+        attachment: null
+      }
+    ],
+    metadata_tables: [
+      ...tables.metadata_tables,
+      {
+        id: "10000000-0000-4000-8000-000000000031",
+        sourceServerId: null,
+        cacheKey: "table:-1",
+        name: "Bench values",
+        description: null,
+        sampleCount: 0,
+        version: "1.0",
+        ownerUsername: null,
+        labGroupName: null,
+        isPublished: false,
+        canEdit: true,
+        instrumentJobId: null,
+        sessionAnnotationId: annotationRef ?? noteId,
+        columns: [
+          {
+            id: "10000000-0000-4000-8000-000000000032",
+            sourceServerId: null,
+            localTempColumnId: "-1",
+            name: "pH",
+            displayName: "pH",
+            type: "characteristics",
+            columnPosition: 0,
+            value: "7.4",
+            notApplicable: false,
+            notAvailable: false,
+            mandatory: false,
+            hidden: false,
+            readonly: false,
+            staffOnly: false,
+            ontologyType: null,
+            modifiers: []
+          }
+        ]
+      }
+    ],
+    pending_operations: [
+      ...tables.pending_operations,
+      {
+        id: "10000000-0000-4000-8000-000000000033",
+        sourcePlatform: "apple",
+        operation: "setSessionAnnotationMetadataValue",
+        targetKind: "local",
+        relatedId: noteId,
+        payloadBase64: Buffer.from(JSON.stringify({ columnName: "pH", value: "7.4" }), "utf8").toString("base64"),
+        sourceState: "pending",
+        dispatch: "paused",
+        retryCount: 0,
+        createdAtUnixMs: ts + 950,
+        sequence: "3"
+      }
+    ]
+  };
+}
+
 function generate() {
   const nodeVectorBytes = Buffer.from(NODE_VECTOR_B64, "base64");
   const androidEnvelopeBytes = Buffer.from(ANDROID_ENVELOPE_B64, "base64");
@@ -762,6 +846,41 @@ function generate() {
       null,
       2
     ) + "\n"
+  );
+
+  const bench = buildFullNotebookSources((tables) => withBenchValues(withAuthorship(tables)));
+  const benchPayload = packPayload(bench.metadata, bench.sources);
+  writeBin(
+    POS_DIR,
+    "notebook-bench-values-v1-2.cupcakebackup",
+    encryptEnvelope(benchPayload, TEST_PASSPHRASE, {
+      salt: FIXED_SALT,
+      noncePrefix: Buffer.from("c2c1c2c3c4c5c6c7", "hex")
+    })
+  );
+  writeFixture(
+    path.join(POS_DIR, "notebook-bench-values-v1-2.expected.json"),
+    JSON.stringify(
+      {
+        recordSchemaVersion: 1,
+        platform: "apple",
+        recordCounts: bench.expectedCounts,
+        attachmentsSha256: bench.expectedAttachments,
+        excludedAttachments: bench.metadata.excludedAttachments
+      },
+      null,
+      2
+    ) + "\n"
+  );
+
+  const danglingBench = buildFullNotebookSources((tables) => withBenchValues(tables, "10000000-0000-4000-8000-000000000099"));
+  writeBin(
+    NEG_DIR,
+    "notebook-dangling-session-annotation-table.cupcakebackup",
+    encryptEnvelope(packPayload(danglingBench.metadata, danglingBench.sources), TEST_PASSPHRASE, {
+      salt: FIXED_SALT,
+      noncePrefix: Buffer.from("d4d1d2d3d4d5d6d7", "hex")
+    })
   );
 
   const minimalSources = [
@@ -990,7 +1109,7 @@ function generate() {
   );
 
   const catalog = {
-    contractVersion: "1.1.0",
+    contractVersion: "1.2.0",
     envelopeVersion: 1,
     payloadVersion: 1,
     recordSchemaVersion: 1,
@@ -1050,6 +1169,13 @@ function generate() {
         file: "positive/notebook-authorship-v1-1.cupcakebackup",
         passphrase: TEST_PASSPHRASE,
         expectedFile: "positive/notebook-authorship-v1-1.expected.json"
+      },
+      {
+        id: "notebook-bench-values-v1-2",
+        kind: "notebook",
+        file: "positive/notebook-bench-values-v1-2.cupcakebackup",
+        passphrase: TEST_PASSPHRASE,
+        expectedFile: "positive/notebook-bench-values-v1-2.expected.json"
       }
     ],
     negative: [
@@ -1178,6 +1304,13 @@ function generate() {
         file: "negative/notebook-missing-pending-attachment.cupcakebackup",
         passphrase: TEST_PASSPHRASE,
         expectedError: "missingAttachment"
+      },
+      {
+        id: "notebook-dangling-session-annotation-table",
+        kind: "notebook",
+        file: "negative/notebook-dangling-session-annotation-table.cupcakebackup",
+        passphrase: TEST_PASSPHRASE,
+        expectedError: "danglingReference"
       }
     ]
   };

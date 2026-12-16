@@ -66,6 +66,9 @@
     "instrumentJobId": {
       "$ref": "#/$defs/optionalUuid"
     },
+    "sessionAnnotationId": {
+      "$ref": "#/$defs/optionalUuid"
+    },
     "columns": {
       "type": "array",
       "items": {

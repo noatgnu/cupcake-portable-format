@@ -1,5 +1,5 @@
 {
-  "contractVersion": "1.1.0",
+  "contractVersion": "1.2.0",
   "envelopeVersion": 1,
   "payloadVersion": 1,
   "recordSchemaVersion": 1,
@@ -66,6 +66,14 @@
       "passphrase": "cupcake-v1-conformance",
       "expectedFile": "positive/notebook-authorship-v1-1.expected.json",
       "introducedIn": "1.1.0"
+    },
+    {
+      "id": "notebook-bench-values-v1-2",
+      "kind": "notebook",
+      "file": "positive/notebook-bench-values-v1-2.cupcakebackup",
+      "passphrase": "cupcake-v1-conformance",
+      "expectedFile": "positive/notebook-bench-values-v1-2.expected.json",
+      "introducedIn": "1.2.0"
     }
   ],
   "negative": [
@@ -213,6 +221,14 @@
       "passphrase": "cupcake-v1-conformance",
       "expectedError": "missingAttachment",
       "introducedIn": "1.0.0"
+    },
+    {
+      "id": "notebook-dangling-session-annotation-table",
+      "kind": "notebook",
+      "file": "negative/notebook-dangling-session-annotation-table.cupcakebackup",
+      "passphrase": "cupcake-v1-conformance",
+      "expectedError": "danglingReference",
+      "introducedIn": "1.2.0"
     }
   ]
 }
