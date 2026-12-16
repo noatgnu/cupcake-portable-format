@@ -9,14 +9,16 @@
       "kind": "envelope",
       "file": "positive/envelope-node-vector.cupcakebackup",
       "passphrase": "Cupcake café 🧁",
-      "expectedPlaintextUtf8": "Offline notebook\n"
+      "expectedPlaintextUtf8": "Offline notebook\n",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "envelope-android-vector",
       "kind": "envelope",
       "file": "positive/envelope-android-vector.cupcakebackup",
       "passphrase": "Cupcake café 🧁",
-      "expectedPlaintextUtf8": "Written by Cupcake on Android\n"
+      "expectedPlaintextUtf8": "Written by Cupcake on Android\n",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "payload-android-minimal",
@@ -26,7 +28,8 @@
       "expectedEntryPaths": [
         "records/sessions.ndjson",
         "attachments/00000000-0000-0000-0000-000000000002.bin"
-      ]
+      ],
+      "introducedIn": "1.0.0"
     },
     {
       "id": "backup-android-minimal",
@@ -37,28 +40,32 @@
       "expectedEntryPaths": [
         "records/sessions.ndjson",
         "attachments/00000000-0000-0000-0000-000000000002.bin"
-      ]
+      ],
+      "introducedIn": "1.0.0"
     },
     {
       "id": "notebook-full-v1",
       "kind": "notebook",
       "file": "positive/notebook-full-v1.cupcakebackup",
       "passphrase": "cupcake-v1-conformance",
-      "expectedFile": "positive/notebook-full-v1.expected.json"
+      "expectedFile": "positive/notebook-full-v1.expected.json",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "notebook-minimal-optional-omitted-v1",
       "kind": "notebook",
       "file": "positive/notebook-minimal-optional-omitted-v1.cupcakebackup",
       "passphrase": "cupcake-v1-conformance",
-      "expectedFile": "positive/notebook-minimal-optional-omitted-v1.expected.json"
+      "expectedFile": "positive/notebook-minimal-optional-omitted-v1.expected.json",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "notebook-authorship-v1-1",
       "kind": "notebook",
       "file": "positive/notebook-authorship-v1-1.cupcakebackup",
       "passphrase": "cupcake-v1-conformance",
-      "expectedFile": "positive/notebook-authorship-v1-1.expected.json"
+      "expectedFile": "positive/notebook-authorship-v1-1.expected.json",
+      "introducedIn": "1.1.0"
     }
   ],
   "negative": [
@@ -67,126 +74,145 @@
       "kind": "envelope",
       "file": "positive/envelope-node-vector.cupcakebackup",
       "passphrase": "wrong passphrase",
-      "expectedError": "authenticationFailed"
+      "expectedError": "authenticationFailed",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "envelope-tampered-byte",
       "kind": "envelope",
       "file": "negative/envelope-tampered-byte.cupcakebackup",
       "passphrase": "Cupcake café 🧁",
-      "expectedError": "authenticationFailed"
+      "expectedError": "authenticationFailed",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "envelope-truncated",
       "kind": "envelope",
       "file": "negative/envelope-truncated.cupcakebackup",
       "passphrase": "Cupcake café 🧁",
-      "expectedError": "malformedFile"
+      "expectedError": "malformedFile",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "envelope-trailing-byte",
       "kind": "envelope",
       "file": "negative/envelope-trailing-byte.cupcakebackup",
       "passphrase": "Cupcake café 🧁",
-      "expectedError": "malformedFile"
+      "expectedError": "malformedFile",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "envelope-unsupported-version",
       "kind": "envelope",
       "file": "negative/envelope-unsupported-version.cupcakebackup",
       "passphrase": "Cupcake café 🧁",
-      "expectedError": "unsupportedFormat"
+      "expectedError": "unsupportedFormat",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "envelope-excessive-iterations",
       "kind": "envelope",
       "file": "negative/envelope-excessive-iterations.cupcakebackup",
       "passphrase": "Cupcake café 🧁",
-      "expectedError": "unsupportedFormat"
+      "expectedError": "unsupportedFormat",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "envelope-oversized-frame",
       "kind": "envelope",
       "file": "negative/envelope-oversized-frame.cupcakebackup",
       "passphrase": "Cupcake café 🧁",
-      "expectedError": "malformedFile"
+      "expectedError": "malformedFile",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "envelope-reordered-chunks",
       "kind": "envelope",
       "file": "negative/envelope-reordered-chunks.cupcakebackup",
       "passphrase": "cupcake-v1-conformance",
-      "expectedError": "authenticationFailed"
+      "expectedError": "authenticationFailed",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "payload-missing-record-schema-version",
       "kind": "payload",
       "file": "negative/payload-missing-record-schema-version.cuppay",
-      "expectedError": "invalidManifest"
+      "expectedError": "invalidManifest",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "payload-unsupported-record-schema-version",
       "kind": "payload",
       "file": "negative/payload-unsupported-record-schema-version.cuppay",
-      "expectedError": "unsupportedRecordSchema"
+      "expectedError": "unsupportedRecordSchema",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "payload-path-traversal",
       "kind": "payload",
       "file": "negative/payload-path-traversal.cuppay",
-      "expectedError": "invalidManifest"
+      "expectedError": "invalidManifest",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "payload-hash-mismatch",
       "kind": "payload",
       "file": "negative/payload-hash-mismatch.cuppay",
-      "expectedError": "invalidContents"
+      "expectedError": "invalidContents",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "payload-truncated",
       "kind": "payload",
       "file": "negative/payload-truncated.cuppay",
-      "expectedError": "invalidContents"
+      "expectedError": "invalidContents",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "payload-trailing-byte",
       "kind": "payload",
       "file": "negative/payload-trailing-byte.cuppay",
-      "expectedError": "invalidContents"
+      "expectedError": "invalidContents",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "payload-attachment-in-entries-and-excluded",
       "kind": "payload",
       "file": "negative/payload-attachment-in-entries-and-excluded.cuppay",
-      "expectedError": "invalidManifest"
+      "expectedError": "invalidManifest",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "notebook-unknown-record-type",
       "kind": "notebook",
       "file": "negative/notebook-unknown-record-type.cupcakebackup",
       "passphrase": "cupcake-v1-conformance",
-      "expectedError": "unsupportedRecordType"
+      "expectedError": "unsupportedRecordType",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "notebook-duplicate-id",
       "kind": "notebook",
       "file": "negative/notebook-duplicate-id.cupcakebackup",
       "passphrase": "cupcake-v1-conformance",
-      "expectedError": "duplicateIdentifier"
+      "expectedError": "duplicateIdentifier",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "notebook-dangling-reference",
       "kind": "notebook",
       "file": "negative/notebook-dangling-reference.cupcakebackup",
       "passphrase": "cupcake-v1-conformance",
-      "expectedError": "danglingReference"
+      "expectedError": "danglingReference",
+      "introducedIn": "1.0.0"
     },
     {
       "id": "notebook-missing-pending-attachment",
       "kind": "notebook",
       "file": "negative/notebook-missing-pending-attachment.cupcakebackup",
       "passphrase": "cupcake-v1-conformance",
-      "expectedError": "missingAttachment"
+      "expectedError": "missingAttachment",
+      "introducedIn": "1.0.0"
     }
   ]
 }

@@ -62,10 +62,14 @@ skip them as unknown optional fields.
 | `reagent_actions` | `createdByServerId`, `createdByUsername` | The account that recorded the action. |
 | `time_keepers` | `createdByServerId`, `createdByUsername` | The account that owns the timer. |
 | `instrument_usages` | `createdByServerId`, `createdByUsername` | The account that made the booking. |
+| `annotation_folders` | `createdByServerId`, `createdByUsername` | The folder owner. |
+| `folder_annotations` | `createdByServerId`, `createdByUsername` | The account that added the note to the folder. |
 | `sessions` | `source.ownerUsername` | The session owner's username, next to the existing `source.ownerServerId`. |
 | `protocols` | `source.ownerUsername` | The protocol owner's username, next to the existing `source.ownerServerId`. |
 
-- Server IDs use the source server ID string convention above. Usernames are display text only.
+- Server IDs use the source server ID string convention above. Usernames are display text only. Where the server
+  reports only a display name for the author (annotation folders and folder annotations report `owner_name`, which is
+  the full name or else the username), writers put that name in `createdByUsername`.
 - Writers fill these fields only for records that reached the server, from the author the server reported. A record
   created locally and never synced has no server author: it was written by the exporting account.
 - The exporting account is `notebook_provenance.currentUserServerId` (with `username`). No separate manifest field is

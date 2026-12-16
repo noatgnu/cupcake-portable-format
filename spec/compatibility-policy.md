@@ -47,5 +47,30 @@ A minor contract version (`v1.1.0`, ...) only adds optional fields to v1 schemas
 
 - Every released contract tag (`v1.0.0`, `v1.1.0`, `v2.0.0`, ...) freezes its fixtures under `fixtures/v<major>/`.
 - Fixtures MUST NEVER be edited in place after release; add new fixture files for new coverage instead.
-- Each consumer repository (Apple, Android, backend) pins a contract tag and runs conformance checks in CI against both
-  positive and negative fixtures.
+- Each consumer repository (Apple, Android, backend) pins a contract tag as a git submodule and runs conformance checks
+  in CI against both positive and negative fixtures.
+
+## One example per contract version
+
+Every contract version keeps at least one positive `notebook` fixture written exactly as that version defined it, so
+every later client is tested on importing backups from every earlier version, not only the newest.
+
+- Each manifest entry names the contract version that added it in `introducedIn`.
+- `fixtures/frozen.json` records the SHA-256 of every fixture file under the version that added it. It is written only
+  by `node tools/freeze-fixtures.mjs --version <x.y.z>`, which refuses to change a version that already has a git tag.
+- `tools/generate-fixtures.mjs` refuses to overwrite a frozen file with different bytes, and the conformance suite
+  fails if a frozen file changed or was deleted, if a fixture is not frozen, or if a frozen version has no notebook
+  fixture.
+
+Introducing a new contract version:
+
+1. Bump `VERSION`, `package.json` and `contractVersion` in the generator.
+2. Add new fixture files for the new fields or tables (never rewrite an older fixture), at least one positive notebook
+   fixture, and set its `introducedIn` in the generator's `INTRODUCED_IN` map.
+3. Run `node tools/generate-fixtures.mjs`, `node tools/freeze-fixtures.mjs --version <x.y.z>`, then
+   `node tools/conformance.mjs`.
+4. Commit and tag `v<x.y.z>`.
+5. In each client, move the `cupcake-portable-format` submodule to the new tag
+   (`git -C cupcake-portable-format fetch --tags && git -C cupcake-portable-format checkout v<x.y.z>`) and commit the
+   submodule pointer. Client tests read every `fixtures/v*/manifest.json` from the submodule, so backups from all
+   earlier versions keep being imported by the new client.

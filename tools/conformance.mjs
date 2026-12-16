@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { decryptEnvelope } from "./lib/envelope.mjs";
 import { sha256Hex, unpackPayload } from "./lib/payload.mjs";
 import { loadV1Schemas, validateNotebookV1 } from "./lib/notebook-validator.mjs";
+import { catalogFiles, compareVersions, fileSha256, listCatalogs, loadFrozen } from "./lib/frozen.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCHEMAS_DIR = path.join(ROOT, "schemas", "v1");
@@ -106,7 +107,45 @@ function runNegativeCase(item, schemas) {
   );
 }
 
+function checkFrozenFixtures() {
+  const frozen = loadFrozen();
+  const contractVersion = fs.readFileSync(path.join(ROOT, "VERSION"), "utf8").trim();
+  const versions = new Set();
+  let checked = 0;
+  for (const { major, catalog } of listCatalogs()) {
+    for (const [relativePath, introducedIn] of catalogFiles(major, catalog)) {
+      assert.ok(introducedIn, `${relativePath} has no introducedIn version in ${major}/manifest.json`);
+      assert.ok(
+        compareVersions(introducedIn, contractVersion) <= 0,
+        `${relativePath} is introducedIn ${introducedIn}, newer than VERSION ${contractVersion}`
+      );
+      const expected = frozen.versions[introducedIn]?.[relativePath];
+      assert.ok(expected, `${relativePath} is not frozen. Run: node tools/freeze-fixtures.mjs --version ${introducedIn}`);
+      assert.equal(
+        fileSha256(path.join(ROOT, "fixtures", relativePath)),
+        expected,
+        `${relativePath} changed after contract ${introducedIn} froze it. Restore it and add a new fixture instead.`
+      );
+      versions.add(introducedIn);
+      checked += 1;
+    }
+  }
+  for (const [version, files] of Object.entries(frozen.versions)) {
+    for (const relativePath of Object.keys(files)) {
+      assert.ok(fs.existsSync(path.join(ROOT, "fixtures", relativePath)), `Frozen fixture ${relativePath} (${version}) was deleted`);
+    }
+  }
+  const withNotebook = new Set(
+    listCatalogs().flatMap(({ catalog }) => catalog.positive.filter((item) => item.kind === "notebook").map((item) => item.introducedIn))
+  );
+  for (const version of Object.keys(frozen.versions)) {
+    assert.ok(withNotebook.has(version), `Contract ${version} has no positive notebook fixture`);
+  }
+  console.log(`PASS [frozen] ${checked} fixture files unchanged across contracts ${[...versions].sort(compareVersions).join(", ")}`);
+}
+
 function runSuite() {
+  checkFrozenFixtures();
   const schemas = loadV1Schemas(SCHEMAS_DIR);
   const catalog = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "manifest.json"), "utf8"));
   let passed = 0;

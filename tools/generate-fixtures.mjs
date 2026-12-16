@@ -1,9 +1,11 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { encryptEnvelope } from "./lib/envelope.mjs";
 import { packPayload, sha256Hex } from "./lib/payload.mjs";
 import { deterministicUuidV3 } from "./lib/notebook-validator.mjs";
+import { frozenHashFor, loadFrozen } from "./lib/frozen.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const POS_DIR = path.join(ROOT, "fixtures", "v1", "positive");
@@ -29,8 +31,29 @@ function ndjson(rows) {
   return Buffer.from(rows.map((r) => JSON.stringify(r)).join("\n") + "\n", "utf8");
 }
 
+const FROZEN = loadFrozen();
+
+const INTRODUCED_IN = {
+  "notebook-authorship-v1-1": "1.1.0"
+};
+
+function writeFixture(filePath, contents) {
+  const buf = Buffer.isBuffer(contents) ? contents : Buffer.from(contents, "utf8");
+  const relativePath = path.relative(path.join(ROOT, "fixtures"), filePath).split(path.sep).join("/");
+  const frozen = frozenHashFor(FROZEN, relativePath);
+  if (frozen) {
+    const sha256 = crypto.createHash("sha256").update(buf).digest("hex");
+    if (sha256 !== frozen.sha256) {
+      throw new Error(
+        `${relativePath} is frozen in contract ${frozen.version} and must not change. Add a new fixture file instead.`
+      );
+    }
+  }
+  fs.writeFileSync(filePath, buf);
+}
+
 function writeBin(dir, name, buf) {
-  fs.writeFileSync(path.join(dir, name), buf);
+  writeFixture(path.join(dir, name), buf);
 }
 
 function buildFullNotebookSources(transformTables = (tables) => tables) {
@@ -679,6 +702,8 @@ function withAuthorship(tables) {
     reagent_actions: tables.reagent_actions.map((row) => created(row, jane)),
     time_keepers: tables.time_keepers.map((row) => created(row, jane)),
     instrument_usages: tables.instrument_usages.map((row) => created(row, john)),
+    annotation_folders: tables.annotation_folders.map((row) => created(row, jane)),
+    folder_annotations: tables.folder_annotations.map((row) => created(row, john)),
     sessions: tables.sessions.map((row) => owned(row, jane)),
     protocols: tables.protocols.map((row) => owned(row, jane))
   };
@@ -702,7 +727,7 @@ function generate() {
     noncePrefix: FIXED_NONCE
   });
   writeBin(POS_DIR, "notebook-full-v1.cupcakebackup", fullBackup);
-  fs.writeFileSync(
+  writeFixture(
     path.join(POS_DIR, "notebook-full-v1.expected.json"),
     JSON.stringify(
       {
@@ -724,7 +749,7 @@ function generate() {
     noncePrefix: Buffer.from("c0c1c2c3c4c5c6c7", "hex")
   });
   writeBin(POS_DIR, "notebook-authorship-v1-1.cupcakebackup", authoredBackup);
-  fs.writeFileSync(
+  writeFixture(
     path.join(POS_DIR, "notebook-authorship-v1-1.expected.json"),
     JSON.stringify(
       {
@@ -783,7 +808,7 @@ function generate() {
     noncePrefix: Buffer.from("b0b1b2b3b4b5b6b7", "hex")
   });
   writeBin(POS_DIR, "notebook-minimal-optional-omitted-v1.cupcakebackup", minimalBackup);
-  fs.writeFileSync(
+  writeFixture(
     path.join(POS_DIR, "notebook-minimal-optional-omitted-v1.expected.json"),
     JSON.stringify(
       {
@@ -1157,6 +1182,9 @@ function generate() {
     ]
   };
 
+  for (const item of [...catalog.positive, ...catalog.negative]) {
+    item.introducedIn = INTRODUCED_IN[item.id] ?? "1.0.0";
+  }
   fs.writeFileSync(path.join(ROOT, "fixtures", "v1", "manifest.json"), JSON.stringify(catalog, null, 2) + "\n");
   console.log(`Generated ${catalog.positive.length} positive and ${catalog.negative.length} negative v1 fixtures.`);
 }

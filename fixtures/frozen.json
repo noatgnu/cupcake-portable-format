@@ -1,0 +1,36 @@
+{
+  "versions": {
+    "1.0.0": {
+      "v1/negative/envelope-excessive-iterations.cupcakebackup": "c01ee5068b825bc08d06bd717b247d9708bb5b42e01185480a193a4eaaaf0663",
+      "v1/negative/envelope-oversized-frame.cupcakebackup": "9a20d9dd08c96b2ef07cef381dd88ba84a4a92a4b9597d47e3f57a3f66232d9b",
+      "v1/negative/envelope-reordered-chunks.cupcakebackup": "399faa0bc1d8a173e82bad128652b28be5cda0e3ff48252f96a2d46e5076f2c5",
+      "v1/negative/envelope-tampered-byte.cupcakebackup": "adcb6ca58934da5d003ed760f23d73300921f505f3734aca660cc7a764e52dcc",
+      "v1/negative/envelope-trailing-byte.cupcakebackup": "a6914498c7834df798517cf1cd8f084e469270bef24b452897af73da9efd7c9a",
+      "v1/negative/envelope-truncated.cupcakebackup": "8a2b1af563519d8f11c61821c77cd2d81b14008e9e4dd189e1fd3b2fef5c435a",
+      "v1/negative/envelope-unsupported-version.cupcakebackup": "dfd56a25fe9689b826e4c6c6e9454f15a2c262dfd9d163e4d5eff74cc7caa746",
+      "v1/negative/notebook-dangling-reference.cupcakebackup": "7217cbc1e7791c8168ea14872f518b3094c1e993c6f2a02bd9c52915dbf5f016",
+      "v1/negative/notebook-duplicate-id.cupcakebackup": "73b2df0d6d570e5b6d013b5460679a072e63d6954d5bc0e44caf910aede091d6",
+      "v1/negative/notebook-missing-pending-attachment.cupcakebackup": "7d3a5019c38125989be872a0c8f636d3cd296f83d03f4604d66ba6070473811e",
+      "v1/negative/notebook-unknown-record-type.cupcakebackup": "b4090260152ad7bffe1b34eb6cd198990e999589ba28a4278e901e018cbe7f37",
+      "v1/negative/payload-attachment-in-entries-and-excluded.cuppay": "af6c069e920c1a679b3a72a3a11b371e9353c6dc97a3561457a8472d0c99230c",
+      "v1/negative/payload-hash-mismatch.cuppay": "f8488b0e83559729726422d70c479ced6fb48ded900e1e346dde8cd8edbdf2f2",
+      "v1/negative/payload-missing-record-schema-version.cuppay": "80d1fa9bf87f89fdcfe174654b452bddb66b1b7dedb84177e303cf61d8044da6",
+      "v1/negative/payload-path-traversal.cuppay": "40cafb46f42862aa573437bc4b6e66f2aa7fd4c1d6422059822a3a2f9d33bc95",
+      "v1/negative/payload-trailing-byte.cuppay": "be56f8d4f59691e19243050483defe695880dea972d4f9f2890acabd2f0c671e",
+      "v1/negative/payload-truncated.cuppay": "e6674d505b4e2fcde66ef23f730c2340e629a103babc79f69f338ec17e3b1548",
+      "v1/negative/payload-unsupported-record-schema-version.cuppay": "b7555d659093a7dcb63364754d40b19dfd89853626bc209561891596aec7f118",
+      "v1/positive/backup-android-minimal.cupcakebackup": "294d0272af926722aa0d105c06de5ffdc2fac8c07bf3533f3557103d3cdc93cd",
+      "v1/positive/envelope-android-vector.cupcakebackup": "1d7749d8b6742a24fe3f124a3ea2e4e80aba8b2fd1a65c0a8fca586cae513b42",
+      "v1/positive/envelope-node-vector.cupcakebackup": "c1e2d671e38e34884bed14f8122d6237885e02c007e3c6eca1f4c36a3cb612eb",
+      "v1/positive/notebook-full-v1.cupcakebackup": "3f8d82250dc184482d50ae9ccd1afd128c96aeaff92afcbd9fb789c00c333969",
+      "v1/positive/notebook-full-v1.expected.json": "4e28cfcb8c67ad574e871ac4f96ac3141c685eefd12c6d5a63688a6a621f9277",
+      "v1/positive/notebook-minimal-optional-omitted-v1.cupcakebackup": "9fc11c0b7d6bf3227e9a64ae2e00d48a8e89a1522366a76d0264659c86490d42",
+      "v1/positive/notebook-minimal-optional-omitted-v1.expected.json": "9fb0d0056e155d503372257ed2d7665bdd9774f475d2f0154fcf1c374f1fcb91",
+      "v1/positive/payload-android-minimal.cuppay": "190f8be26150ed482f3923d62be59fa21b80386f6e37754002c3893498c9cdbc"
+    },
+    "1.1.0": {
+      "v1/positive/notebook-authorship-v1-1.cupcakebackup": "7cc41eb21022cea101d48052dc9d51aef051e78af62e04b0668215f231bfcb7f",
+      "v1/positive/notebook-authorship-v1-1.expected.json": "4e28cfcb8c67ad574e871ac4f96ac3141c685eefd12c6d5a63688a6a621f9277"
+    }
+  }
+}
