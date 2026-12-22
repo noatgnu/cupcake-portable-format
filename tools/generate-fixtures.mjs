@@ -36,7 +36,8 @@ const FROZEN = loadFrozen();
 const INTRODUCED_IN = {
   "notebook-authorship-v1-1": "1.1.0",
   "notebook-bench-values-v1-2": "1.2.0",
-  "notebook-dangling-session-annotation-table": "1.2.0"
+  "notebook-dangling-session-annotation-table": "1.2.0",
+  "notebook-checklist-progress-v1-3": "1.3.0"
 };
 
 function writeFixture(filePath, contents) {
@@ -793,6 +794,17 @@ function withBenchValues(tables, annotationRef) {
   };
 }
 
+function withChecklistProgress(tables) {
+  return {
+    ...tables,
+    sessions: tables.sessions.map((session) => ({
+      ...session,
+      completedStepIds: ["10000000-0000-4000-8000-000000000015"],
+      completedStepReagentIds: ["10000000-0000-4000-8000-000000000019"]
+    }))
+  };
+}
+
 function generate() {
   const nodeVectorBytes = Buffer.from(NODE_VECTOR_B64, "base64");
   const androidEnvelopeBytes = Buffer.from(ANDROID_ENVELOPE_B64, "base64");
@@ -881,6 +893,31 @@ function generate() {
       salt: FIXED_SALT,
       noncePrefix: Buffer.from("d4d1d2d3d4d5d6d7", "hex")
     })
+  );
+
+  const checklist = buildFullNotebookSources((tables) => withChecklistProgress(withBenchValues(withAuthorship(tables))));
+  const checklistPayload = packPayload(checklist.metadata, checklist.sources);
+  writeBin(
+    POS_DIR,
+    "notebook-checklist-progress-v1-3.cupcakebackup",
+    encryptEnvelope(checklistPayload, TEST_PASSPHRASE, {
+      salt: FIXED_SALT,
+      noncePrefix: Buffer.from("c3c1c2c3c4c5c6c7", "hex")
+    })
+  );
+  writeFixture(
+    path.join(POS_DIR, "notebook-checklist-progress-v1-3.expected.json"),
+    JSON.stringify(
+      {
+        recordSchemaVersion: 1,
+        platform: "apple",
+        recordCounts: checklist.expectedCounts,
+        attachmentsSha256: checklist.expectedAttachments,
+        excludedAttachments: checklist.metadata.excludedAttachments
+      },
+      null,
+      2
+    ) + "\n"
   );
 
   const minimalSources = [
@@ -1109,7 +1146,7 @@ function generate() {
   );
 
   const catalog = {
-    contractVersion: "1.2.0",
+    contractVersion: "1.3.0",
     envelopeVersion: 1,
     payloadVersion: 1,
     recordSchemaVersion: 1,
@@ -1176,6 +1213,13 @@ function generate() {
         file: "positive/notebook-bench-values-v1-2.cupcakebackup",
         passphrase: TEST_PASSPHRASE,
         expectedFile: "positive/notebook-bench-values-v1-2.expected.json"
+      },
+      {
+        id: "notebook-checklist-progress-v1-3",
+        kind: "notebook",
+        file: "positive/notebook-checklist-progress-v1-3.cupcakebackup",
+        passphrase: TEST_PASSPHRASE,
+        expectedFile: "positive/notebook-checklist-progress-v1-3.expected.json"
       }
     ],
     negative: [

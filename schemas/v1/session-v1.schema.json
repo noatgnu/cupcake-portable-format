@@ -12,6 +12,8 @@
     "status": { "type": "string" },
     "createdAtUnixMs": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
     "protocolIds": { "type": "array", "items": { "$ref": "#/$defs/uuid" } },
+    "completedStepIds": { "$ref": "#/$defs/optionalUuids" },
+    "completedStepReagentIds": { "$ref": "#/$defs/optionalUuids" },
     "source": {
       "type": "object",
       "required": ["protocolServerIds"],
@@ -29,6 +31,7 @@
   },
   "$defs": {
     "uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "optionalUuids": { "type": ["array", "null"], "items": { "$ref": "#/$defs/uuid" } },
     "serverId": { "type": "string", "pattern": "^[1-9][0-9]{0,18}$" },
     "optionalServerId": { "oneOf": [{ "$ref": "#/$defs/serverId" }, { "type": "null" }] },
     "optionalServerIds": { "type": ["array", "null"], "items": { "$ref": "#/$defs/serverId" } }

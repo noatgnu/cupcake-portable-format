@@ -94,6 +94,23 @@ Contract 1.2.0 adds one optional field to `metadata_tables`:
   `setSessionAnnotationMetadataValue` with the JSON payload `{"columnName", "value"}`, and `relatedId` is the session
   annotation. A text session annotation queued for creation uses `createSessionTextAnnotation`.
 
+## Session checklist progress (contract 1.3.0)
+
+Contract 1.3.0 adds two optional fields to `sessions`:
+
+| Field | Meaning |
+| --- | --- |
+| `completedStepIds` | Lowercase UUIDs of protocol steps checked off in Bench Mode or Session Detail for this session. |
+| `completedStepReagentIds` | Lowercase UUIDs of step reagents (`step_reagents.id`) checked off for this session. |
+
+- Absent, `null`, or `[]` means no checked items. 1.0.0, 1.1.0, and 1.2.0 archives omit these fields, and older readers
+  skip them as unknown optional fields (losing only local checklist progress).
+- Checklist progress is device-local state with no server model or outbox operations; backend and web imports accept
+  and ignore these fields, and backend/web exports omit them.
+- Client imports remap these UUIDs whenever a session or its steps/step reagents receive new local identifiers during
+  restore (such as recreating a session from a backup copy or restoring into another account), and drop any unknown or
+  unmapped identifiers.
+
 ## Deterministic UUID v3 derivations
 
 For server-keyed entities that do not carry a native local UUID on both clients, both Apple and Android derive the

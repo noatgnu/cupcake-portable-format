@@ -1,5 +1,5 @@
 {
-  "contractVersion": "1.2.0",
+  "contractVersion": "1.3.0",
   "envelopeVersion": 1,
   "payloadVersion": 1,
   "recordSchemaVersion": 1,
@@ -74,6 +74,14 @@
       "passphrase": "cupcake-v1-conformance",
       "expectedFile": "positive/notebook-bench-values-v1-2.expected.json",
       "introducedIn": "1.2.0"
+    },
+    {
+      "id": "notebook-checklist-progress-v1-3",
+      "kind": "notebook",
+      "file": "positive/notebook-checklist-progress-v1-3.cupcakebackup",
+      "passphrase": "cupcake-v1-conformance",
+      "expectedFile": "positive/notebook-checklist-progress-v1-3.expected.json",
+      "introducedIn": "1.3.0"
     }
   ],
   "negative": [
