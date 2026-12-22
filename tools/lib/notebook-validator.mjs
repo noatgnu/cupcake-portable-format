@@ -31,7 +31,8 @@ export const RECORD_TABLE_TO_SCHEMA_FILE = {
   annotation_folders: "annotation-folder-v1.schema.json",
   folder_annotations: "folder-annotation-v1.schema.json",
   time_keepers: "time-keeper-v1.schema.json",
-  pending_operations: "pending-operation-v1.schema.json"
+  pending_operations: "pending-operation-v1.schema.json",
+  transcription_terms: "transcription-term-v1.schema.json"
 };
 
 const UPLOAD_OPERATIONS = new Set([
@@ -264,6 +265,22 @@ export function validateNotebookV1(manifest, files, schemas) {
   }
   for (const sp of getTable("sample_pools")) {
     requireRef(sp.metadataTableId, metadataTableIds, "sample_pool.metadataTableId");
+  }
+  for (const term of getTable("transcription_terms")) {
+    requireRef(term.projectId, projectIds, "transcription_term.projectId");
+    requireRef(term.protocolId, protocolIds, "transcription_term.protocolId");
+    const hasProject = term.projectId != null || term.projectServerId != null;
+    const hasProtocol = term.protocolId != null || term.protocolServerId != null;
+    const consistent =
+      (term.scope === "global" && !hasProject && !hasProtocol) ||
+      (term.scope === "project" && hasProject && !hasProtocol) ||
+      (term.scope === "protocol" && hasProtocol && !hasProject);
+    if (!consistent) {
+      throw new NotebookValidationError(
+        "malformedBackup",
+        `Transcription term ${term.id} has scope ${term.scope} but does not name exactly that parent`
+      );
+    }
   }
   for (const op of getTable("pending_operations")) {
     if (UPLOAD_OPERATIONS.has(op.operation) && op.targetKind === "local") {

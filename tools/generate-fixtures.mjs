@@ -37,7 +37,10 @@ const INTRODUCED_IN = {
   "notebook-authorship-v1-1": "1.1.0",
   "notebook-bench-values-v1-2": "1.2.0",
   "notebook-dangling-session-annotation-table": "1.2.0",
-  "notebook-checklist-progress-v1-3": "1.3.0"
+  "notebook-checklist-progress-v1-3": "1.3.0",
+  "notebook-dictation-terms-v1-4": "1.4.0",
+  "notebook-dangling-transcription-term": "1.4.0",
+  "notebook-transcription-term-scope-mismatch": "1.4.0"
 };
 
 function writeFixture(filePath, contents) {
@@ -805,6 +808,78 @@ function withChecklistProgress(tables) {
   };
 }
 
+function withTranscriptionTerms(tables, overrides = {}) {
+  const projectId = tables.projects[0].id;
+  const protocolId = tables.protocols[0].id;
+  const ts = 1765632000000;
+  return {
+    ...tables,
+    transcription_terms: [
+      {
+        id: "10000000-0000-4000-8000-000000000040",
+        sourceServerId: "701",
+        text: "RAB8A",
+        spokenForm: "rab eight a",
+        scope: "global",
+        projectId: null,
+        projectServerId: null,
+        protocolId: null,
+        protocolServerId: null,
+        canEdit: true,
+        pendingDeletion: false,
+        pendingUpdate: false,
+        createdAtUnixMs: ts
+      },
+      {
+        id: "10000000-0000-4000-8000-000000000041",
+        sourceServerId: "702",
+        text: "LRRK2",
+        spokenForm: "lark two",
+        scope: "project",
+        projectId: overrides.projectId ?? projectId,
+        projectServerId: "101",
+        protocolId: null,
+        protocolServerId: null,
+        canEdit: false,
+        pendingDeletion: false,
+        pendingUpdate: true,
+        createdAtUnixMs: ts + 1
+      },
+      {
+        id: "10000000-0000-4000-8000-000000000042",
+        sourceServerId: null,
+        text: "Superdex 75",
+        spokenForm: "",
+        scope: overrides.protocolScope ?? "protocol",
+        projectId: null,
+        projectServerId: null,
+        protocolId,
+        protocolServerId: null,
+        canEdit: true,
+        pendingDeletion: false,
+        pendingUpdate: false,
+        createdAtUnixMs: ts + 2
+      }
+    ],
+    pending_operations: [
+      ...tables.pending_operations,
+      {
+        id: "10000000-0000-4000-8000-000000000043",
+        sourcePlatform: "apple",
+        operation: "createTranscriptionTerm",
+        targetKind: "local",
+        relatedId: "10000000-0000-4000-8000-000000000042",
+        payloadBase64: null,
+        sourceState: "pending",
+        dispatch: "paused",
+        retryCount: 0,
+        createdAtUnixMs: ts + 3,
+        sequence: "3"
+      }
+    ]
+  };
+}
+
 function generate() {
   const nodeVectorBytes = Buffer.from(NODE_VECTOR_B64, "base64");
   const androidEnvelopeBytes = Buffer.from(ANDROID_ENVELOPE_B64, "base64");
@@ -918,6 +993,54 @@ function generate() {
       null,
       2
     ) + "\n"
+  );
+
+  const terms = buildFullNotebookSources((tables) =>
+    withTranscriptionTerms(withChecklistProgress(withBenchValues(withAuthorship(tables))))
+  );
+  writeBin(
+    POS_DIR,
+    "notebook-dictation-terms-v1-4.cupcakebackup",
+    encryptEnvelope(packPayload(terms.metadata, terms.sources), TEST_PASSPHRASE, {
+      salt: FIXED_SALT,
+      noncePrefix: Buffer.from("c4c1c2c3c4c5c6c7", "hex")
+    })
+  );
+  writeFixture(
+    path.join(POS_DIR, "notebook-dictation-terms-v1-4.expected.json"),
+    JSON.stringify(
+      {
+        recordSchemaVersion: 1,
+        platform: "apple",
+        recordCounts: terms.expectedCounts,
+        attachmentsSha256: terms.expectedAttachments,
+        excludedAttachments: terms.metadata.excludedAttachments
+      },
+      null,
+      2
+    ) + "\n"
+  );
+
+  const danglingTerm = buildFullNotebookSources((tables) =>
+    withTranscriptionTerms(tables, { projectId: "10000000-0000-4000-8000-000000000098" })
+  );
+  writeBin(
+    NEG_DIR,
+    "notebook-dangling-transcription-term.cupcakebackup",
+    encryptEnvelope(packPayload(danglingTerm.metadata, danglingTerm.sources), TEST_PASSPHRASE, {
+      salt: FIXED_SALT,
+      noncePrefix: Buffer.from("d5d1d2d3d4d5d6d7", "hex")
+    })
+  );
+
+  const mismatchedTerm = buildFullNotebookSources((tables) => withTranscriptionTerms(tables, { protocolScope: "project" }));
+  writeBin(
+    NEG_DIR,
+    "notebook-transcription-term-scope-mismatch.cupcakebackup",
+    encryptEnvelope(packPayload(mismatchedTerm.metadata, mismatchedTerm.sources), TEST_PASSPHRASE, {
+      salt: FIXED_SALT,
+      noncePrefix: Buffer.from("d6d1d2d3d4d5d6d7", "hex")
+    })
   );
 
   const minimalSources = [
@@ -1146,7 +1269,7 @@ function generate() {
   );
 
   const catalog = {
-    contractVersion: "1.3.0",
+    contractVersion: "1.4.0",
     envelopeVersion: 1,
     payloadVersion: 1,
     recordSchemaVersion: 1,
@@ -1220,6 +1343,13 @@ function generate() {
         file: "positive/notebook-checklist-progress-v1-3.cupcakebackup",
         passphrase: TEST_PASSPHRASE,
         expectedFile: "positive/notebook-checklist-progress-v1-3.expected.json"
+      },
+      {
+        id: "notebook-dictation-terms-v1-4",
+        kind: "notebook",
+        file: "positive/notebook-dictation-terms-v1-4.cupcakebackup",
+        passphrase: TEST_PASSPHRASE,
+        expectedFile: "positive/notebook-dictation-terms-v1-4.expected.json"
       }
     ],
     negative: [
@@ -1355,6 +1485,20 @@ function generate() {
         file: "negative/notebook-dangling-session-annotation-table.cupcakebackup",
         passphrase: TEST_PASSPHRASE,
         expectedError: "danglingReference"
+      },
+      {
+        id: "notebook-dangling-transcription-term",
+        kind: "notebook",
+        file: "negative/notebook-dangling-transcription-term.cupcakebackup",
+        passphrase: TEST_PASSPHRASE,
+        expectedError: "danglingReference"
+      },
+      {
+        id: "notebook-transcription-term-scope-mismatch",
+        kind: "notebook",
+        file: "negative/notebook-transcription-term-scope-mismatch.cupcakebackup",
+        passphrase: TEST_PASSPHRASE,
+        expectedError: "malformedBackup"
       }
     ]
   };

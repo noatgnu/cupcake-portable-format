@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cupcake portable transcription term, record schema version 1 (contract 1.4.0)",
+  "type": "object",
+  "required": [
+    "id",
+    "text",
+    "spokenForm",
+    "scope",
+    "canEdit",
+    "pendingDeletion",
+    "pendingUpdate",
+    "createdAtUnixMs"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "sourceServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "spokenForm": {
+      "type": "string",
+      "maxLength": 255
+    },
+    "scope": {
+      "enum": [
+        "global",
+        "project",
+        "protocol"
+      ]
+    },
+    "projectId": {
+      "$ref": "#/$defs/optionalUuid"
+    },
+    "projectServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "protocolId": {
+      "$ref": "#/$defs/optionalUuid"
+    },
+    "protocolServerId": {
+      "$ref": "#/$defs/optionalServerId"
+    },
+    "canEdit": {
+      "type": "boolean"
+    },
+    "pendingDeletion": {
+      "type": "boolean"
+    },
+    "pendingUpdate": {
+      "type": "boolean"
+    },
+    "createdAtUnixMs": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "optionalUuid": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "serverId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$"
+    },
+    "optionalServerId": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/serverId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

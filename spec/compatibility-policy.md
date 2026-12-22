@@ -29,11 +29,14 @@ Exporting `appVersion` and `schemaVersion` in `metadata` are diagnostic provenan
 
 ## Minor contract versions
 
-A minor contract version (`v1.1.0`, ...) only adds optional fields to v1 schemas, under the reader rule above. It keeps
+A minor contract version (`v1.1.0`, ...) only adds optional fields to v1 schemas, under the reader rule above, or adds
+an optional record table that writers omit when it would be empty. Older readers reject an archive containing that
+table with `unsupportedRecordType`, which the core guarantee allows, and still read every archive without it. It keeps
 `recordSchemaVersion` at `1`, keeps every earlier fixture byte-identical, and adds new fixtures for the new fields.
 `v1.1.0` added the authorship fields described in `records-v1.md`. `v1.2.0` added `metadata_tables.sessionAnnotationId`
 for tables owned by a session annotation. `v1.3.0` added optional `sessions.completedStepIds` and
-`sessions.completedStepReagentIds` for device-local Bench Mode checklist progress.
+`sessions.completedStepReagentIds` for device-local Bench Mode checklist progress. `v1.4.0` added the optional
+`transcription_terms` table for dictation terms.
 
 ## Introducing version 2 or later
 

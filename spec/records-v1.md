@@ -1,9 +1,9 @@
 # Record Schema Specification (Version 1)
 
-Record schema version 1 defines 28 logical record tables stored as UTF-8 newline-delimited JSON (NDJSON, one JSON object
+Record schema version 1 defines 29 logical record tables stored as UTF-8 newline-delimited JSON (NDJSON, one JSON object
 per non-empty line) inside `records/<table_name>.ndjson`.
 
-All 28 tables have normative JSON Schemas (Draft 2020-12) in `schemas/v1/`.
+All 29 tables have normative JSON Schemas (Draft 2020-12) in `schemas/v1/`.
 
 ## Supported record tables
 
@@ -37,6 +37,7 @@ All 28 tables have normative JSON Schemas (Draft 2020-12) in `schemas/v1/`.
 | `folder_annotations` | `folder-annotation-v1.schema.json` | `id` |
 | `time_keepers` | `time-keeper-v1.schema.json` | `id` |
 | `pending_operations` | `pending-operation-v1.schema.json` | `id` |
+| `transcription_terms` (contract 1.4.0) | `transcription-term-v1.schema.json` | `id` |
 
 Readers MUST reject any `records` entry whose identifier is not in the table above with `unsupportedRecordType`.
 
@@ -111,6 +112,30 @@ Contract 1.3.0 adds two optional fields to `sessions`:
   restore (such as recreating a session from a backup copy or restoring into another account), and drop any unknown or
   unmapped identifiers.
 
+## Dictation terms (contract 1.4.0)
+
+Contract 1.4.0 adds the optional `transcription_terms` table: words and names the user wants dictation to recognise,
+with an optional spoken form ("rab eight a" for `RAB8A`).
+
+| Field | Meaning |
+| --- | --- |
+| `text` | The term exactly as it should appear in a transcript. |
+| `spokenForm` | How it is said aloud, or `""` when not given. |
+| `scope` | `global` (the exporting user's own list), `project`, or `protocol`. |
+| `projectId` / `projectServerId` | The project for `project` terms. `projectId` is set when the project is in this notebook. |
+| `protocolId` / `protocolServerId` | The protocol for `protocol` terms. `protocolId` is set when the protocol is in this notebook. |
+| `canEdit` | Whether the exporting account could change the term on the server. |
+| `pendingDeletion` / `pendingUpdate` | A local delete or edit that has not reached the server. |
+
+- A `global` term names no parent. A `project` term names a project and no protocol, and a `protocol` term the reverse.
+  Validators reject any other combination with `malformedBackup`.
+- Writers omit the table when the notebook has no terms, so a notebook without terms stays readable by 1.0.0 to 1.3.0
+  readers. Those readers reject an archive that contains the table with `unsupportedRecordType`, so no term is ever
+  dropped silently.
+- Both platforms queue changes as the pending operations `createTranscriptionTerm`, `updateTranscriptionTerm`, and
+  `deleteTranscriptionTerm`, with `relatedId` set to the term `id`. The delete operation carries the term's server ID
+  in its payload, encoded the way each platform encodes its other delete operations.
+
 ## Deterministic UUID v3 derivations
 
 For server-keyed entities that do not carry a native local UUID on both clients, both Apple and Android derive the
@@ -161,6 +186,8 @@ Restore validators MUST check all of the following before publishing a restored 
 18. **Sample pools -> Metadata tables**: When `metadataTableId` is non-null, it MUST exist in `metadata_tables`.
 19. **Metadata tables -> Session annotations** (contract 1.2.0): When `sessionAnnotationId` is non-null, it MUST exist
     in `annotations` as a record whose `stepId` is null.
+20. **Transcription terms -> Projects & Protocols** (contract 1.4.0): When non-null, `projectId` MUST exist in
+    `projects` and `protocolId` MUST exist in `protocols`.
 
 ## Attachment coverage rules
 

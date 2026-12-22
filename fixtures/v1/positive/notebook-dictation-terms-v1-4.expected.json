@@ -1,0 +1,42 @@
+{
+  "recordSchemaVersion": 1,
+  "platform": "apple",
+  "recordCounts": {
+    "notebook_provenance": 1,
+    "projects": 1,
+    "lab_groups": 1,
+    "storage_objects": 2,
+    "reagents": 1,
+    "stored_reagents": 1,
+    "reagent_actions": 1,
+    "stored_reagent_annotations": 1,
+    "reagent_subscriptions": 1,
+    "instruments": 1,
+    "instrument_usages": 1,
+    "maintenance_logs": 1,
+    "instrument_jobs": 1,
+    "instrument_job_annotations": 1,
+    "metadata_tables": 2,
+    "metadata_table_templates": 1,
+    "favourite_metadata_options": 1,
+    "sample_pools": 1,
+    "protocols": 1,
+    "sessions": 1,
+    "protocol_ratings": 1,
+    "step_variations": 1,
+    "step_reagents": 1,
+    "annotations": 4,
+    "annotation_folders": 1,
+    "folder_annotations": 1,
+    "time_keepers": 1,
+    "pending_operations": 4,
+    "transcription_terms": 3
+  },
+  "attachmentsSha256": {
+    "10000000-0000-4000-8000-000000000020": "4353a1de7e0dcc4e87350e22d5c9ee9f3e70e8ce9c31533ec991bee8870c4814",
+    "10000000-0000-4000-8000-000000000021": "680f093983d564f96144531fc09534399e6b844f65dadcc83911135c2392aef5"
+  },
+  "excludedAttachments": [
+    "10000000-0000-4000-8000-000000000022"
+  ]
+}

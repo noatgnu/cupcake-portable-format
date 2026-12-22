@@ -40,6 +40,12 @@
     "1.3.0": {
       "v1/positive/notebook-checklist-progress-v1-3.cupcakebackup": "adf303eeb7d9792501db1a70355d28c2dc370eb3f0d97f90af79554203f82525",
       "v1/positive/notebook-checklist-progress-v1-3.expected.json": "afedaf6e07740751448e3132d04db8c893604e08971c9891dbfa4a374e62cc07"
+    },
+    "1.4.0": {
+      "v1/negative/notebook-dangling-transcription-term.cupcakebackup": "818bca133fdbb3b0415ba40bd9b4cd20e76ebdc4d84dbd6b6b1f8d875c22df2e",
+      "v1/negative/notebook-transcription-term-scope-mismatch.cupcakebackup": "a754dfc4d8142057ce98967ea332f901b8050d8385e7e88f8975e6504a222f0c",
+      "v1/positive/notebook-dictation-terms-v1-4.cupcakebackup": "105daf2e8edb21f6b56e5a5cc020dce6854663c392adfc666e8f2711de81a9bf",
+      "v1/positive/notebook-dictation-terms-v1-4.expected.json": "24091db7c28e34eb2ec618503c8229c39f92b49c71162532b818c1e861ead356"
     }
   }
 }
