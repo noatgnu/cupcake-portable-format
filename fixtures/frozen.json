@@ -46,6 +46,12 @@
       "v1/negative/notebook-transcription-term-scope-mismatch.cupcakebackup": "a754dfc4d8142057ce98967ea332f901b8050d8385e7e88f8975e6504a222f0c",
       "v1/positive/notebook-dictation-terms-v1-4.cupcakebackup": "105daf2e8edb21f6b56e5a5cc020dce6854663c392adfc666e8f2711de81a9bf",
       "v1/positive/notebook-dictation-terms-v1-4.expected.json": "24091db7c28e34eb2ec618503c8229c39f92b49c71162532b818c1e861ead356"
+    },
+    "1.5.0": {
+      "v1/negative/notebook-dangling-job-note.cupcakebackup": "81b0158f938c01f8c38a2f8c07e7300a44d0dfd255e373d914ed03ec3a166839",
+      "v1/negative/notebook-job-note-missing-attachment.cupcakebackup": "73f80a33e140aa0e448de360c0723056a6ca2269625102baee676ef51e19e9d4",
+      "v1/positive/notebook-job-notes-v1-5.cupcakebackup": "6ae4ec29424c21a54d34f589b449708ddb47ac015b45679b99f0310f9998786c",
+      "v1/positive/notebook-job-notes-v1-5.expected.json": "a8d5baacc474b2f6f46f3a0e2be4d3e0ba533f202c16aa47e46b0560b1c25b5d"
     }
   }
 }

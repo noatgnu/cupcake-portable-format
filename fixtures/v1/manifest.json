@@ -1,5 +1,5 @@
 {
-  "contractVersion": "1.4.0",
+  "contractVersion": "1.5.0",
   "envelopeVersion": 1,
   "payloadVersion": 1,
   "recordSchemaVersion": 1,
@@ -90,6 +90,14 @@
       "passphrase": "cupcake-v1-conformance",
       "expectedFile": "positive/notebook-dictation-terms-v1-4.expected.json",
       "introducedIn": "1.4.0"
+    },
+    {
+      "id": "notebook-job-notes-v1-5",
+      "kind": "notebook",
+      "file": "positive/notebook-job-notes-v1-5.cupcakebackup",
+      "passphrase": "cupcake-v1-conformance",
+      "expectedFile": "positive/notebook-job-notes-v1-5.expected.json",
+      "introducedIn": "1.5.0"
     }
   ],
   "negative": [
@@ -261,6 +269,22 @@
       "passphrase": "cupcake-v1-conformance",
       "expectedError": "malformedBackup",
       "introducedIn": "1.4.0"
+    },
+    {
+      "id": "notebook-dangling-job-note",
+      "kind": "notebook",
+      "file": "negative/notebook-dangling-job-note.cupcakebackup",
+      "passphrase": "cupcake-v1-conformance",
+      "expectedError": "danglingReference",
+      "introducedIn": "1.5.0"
+    },
+    {
+      "id": "notebook-job-note-missing-attachment",
+      "kind": "notebook",
+      "file": "negative/notebook-job-note-missing-attachment.cupcakebackup",
+      "passphrase": "cupcake-v1-conformance",
+      "expectedError": "missingAttachment",
+      "introducedIn": "1.5.0"
     }
   ]
 }

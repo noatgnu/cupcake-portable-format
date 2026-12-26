@@ -32,7 +32,8 @@ export const RECORD_TABLE_TO_SCHEMA_FILE = {
   folder_annotations: "folder-annotation-v1.schema.json",
   time_keepers: "time-keeper-v1.schema.json",
   pending_operations: "pending-operation-v1.schema.json",
-  transcription_terms: "transcription-term-v1.schema.json"
+  transcription_terms: "transcription-term-v1.schema.json",
+  instrument_job_notes: "instrument-job-note-v1.schema.json"
 };
 
 const UPLOAD_OPERATIONS = new Set([
@@ -47,7 +48,8 @@ const UPLOAD_OPERATIONS = new Set([
   "UPLOAD_ANNOTATION_FILE",
   "CREATE_STEP_AUDIO_ANNOTATION",
   "CREATE_STEP_IMAGE_ANNOTATION",
-  "CREATE_STEP_VIDEO_ANNOTATION"
+  "CREATE_STEP_VIDEO_ANNOTATION",
+  "createInstrumentJobFileNote"
 ]);
 
 export class NotebookValidationError extends Error {
@@ -190,23 +192,25 @@ export function validateNotebookV1(manifest, files, schemas) {
   for (const pr of getTable("protocol_ratings")) {
     requireRef(pr.protocolId, protocolIds, "protocol_rating.protocolId");
   }
+  const checkAttachment = (record, label) => {
+    if (!record.attachment) return;
+    if (record.attachment.id !== record.id) {
+      throw new NotebookValidationError("malformedBackup", `Attachment id ${record.attachment.id} must match ${label} id ${record.id}`);
+    }
+    if (record.attachment.origin === "pendingLocal") {
+      if (!attachmentEntries.has(record.id)) {
+        throw new NotebookValidationError("missingAttachment", `Missing pendingLocal attachment ${record.id}`);
+      }
+    } else if (record.attachment.origin === "server") {
+      if (!attachmentEntries.has(record.id) && !excludedAttachments.has(record.id)) {
+        throw new NotebookValidationError("missingAttachment", `Server attachment ${record.id} neither bundled nor excluded`);
+      }
+    }
+  };
   for (const ann of getTable("annotations")) {
     requireRef(ann.sessionId, sessionIds, "annotation.sessionId");
     requireRef(ann.stepId, stepIds, "annotation.stepId");
-    if (ann.attachment) {
-      if (ann.attachment.id !== ann.id) {
-        throw new NotebookValidationError("malformedBackup", `Attachment id ${ann.attachment.id} must match annotation id ${ann.id}`);
-      }
-      if (ann.attachment.origin === "pendingLocal") {
-        if (!attachmentEntries.has(ann.id)) {
-          throw new NotebookValidationError("missingAttachment", `Missing pendingLocal attachment ${ann.id}`);
-        }
-      } else if (ann.attachment.origin === "server") {
-        if (!attachmentEntries.has(ann.id) && !excludedAttachments.has(ann.id)) {
-          throw new NotebookValidationError("missingAttachment", `Server attachment ${ann.id} neither bundled nor excluded`);
-        }
-      }
-    }
+    checkAttachment(ann, "annotation");
   }
   for (const folder of getTable("annotation_folders")) {
     requireRef(folder.sessionId, sessionIds, "annotation_folder.sessionId");
@@ -262,6 +266,14 @@ export function validateNotebookV1(manifest, files, schemas) {
   }
   for (const ija of getTable("instrument_job_annotations")) {
     requireRef(ija.instrumentJobId, instrumentJobIds, "instrument_job_annotation.instrumentJobId");
+  }
+  const annotationIds = idSet("annotations");
+  for (const note of getTable("instrument_job_notes")) {
+    requireRef(note.instrumentJobId, instrumentJobIds, "instrument_job_note.instrumentJobId");
+    if (annotationIds.has(note.id)) {
+      throw new NotebookValidationError("malformedBackup", `Instrument job note ${note.id} reuses an annotation id`);
+    }
+    checkAttachment(note, "instrument job note");
   }
   for (const sp of getTable("sample_pools")) {
     requireRef(sp.metadataTableId, metadataTableIds, "sample_pool.metadataTableId");

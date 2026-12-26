@@ -38,6 +38,7 @@ All 29 tables have normative JSON Schemas (Draft 2020-12) in `schemas/v1/`.
 | `time_keepers` | `time-keeper-v1.schema.json` | `id` |
 | `pending_operations` | `pending-operation-v1.schema.json` | `id` |
 | `transcription_terms` (contract 1.4.0) | `transcription-term-v1.schema.json` | `id` |
+| `instrument_job_notes` (contract 1.5.0) | `instrument-job-note-v1.schema.json` | `id` |
 
 Readers MUST reject any `records` entry whose identifier is not in the table above with `unsupportedRecordType`.
 
@@ -136,6 +137,35 @@ with an optional spoken form ("rab eight a" for `RAB8A`).
   `deleteTranscriptionTerm`, with `relatedId` set to the term `id`. The delete operation carries the term's server ID
   in its payload, encoded the way each platform encodes its other delete operations.
 
+## Instrument job notes (contract 1.5.0)
+
+Contract 1.5.0 adds the optional `instrument_job_notes` table: the notes, photos, sketches, videos and audio recordings
+that a job's requester and its core staff add to an instrument job. Booking annotations stay in
+`instrument_job_annotations`; a writer puts every other job annotation here.
+
+| Field | Meaning |
+| --- | --- |
+| `id` | The note's local UUID. It is a client UUID on both platforms, so a note keeps its identity across restores. |
+| `sourceServerId` | The instrument job annotation's server ID, or `null` while the note has not reached the server. |
+| `sourceAnnotationServerId` | The underlying annotation's server ID, which transcription events refer to. |
+| `instrumentJobId` | The job the note belongs to. |
+| `annotationType` | `text`, `image`, `video`, `audio`, `sketch`, or `file`. |
+| `text` | The note text. Media notes may leave it `""`. |
+| `role` | `user` when posted as the requester, `staff` when posted as core staff, or `""` when an unsynced note leaves the choice to the server. |
+| `scratched` | Whether the note is crossed out. |
+| `transcribed` / `transcription` / `language` / `translation` | The transcript of an audio or video note, as WebVTT, and its language and English translation. |
+| `canEdit` / `canDelete` | Whether the exporting account could change or delete the note on the server. |
+| `attachment` | The note's file, under the same rules as `annotations.attachment`. |
+
+- Writers omit the table when the notebook has no job notes, so such a notebook stays readable by 1.0.0 to 1.4.0
+  readers. Those readers reject an archive that contains the table with `unsupportedRecordType`, so no note is ever
+  dropped silently.
+- A note `id` MUST NOT also appear in `annotations`, because both tables key attachments by record `id`.
+- Both platforms queue job note changes as the pending operations `createInstrumentJobTextNote`,
+  `createInstrumentJobFileNote` (a media upload, so a local target needs its attachment bytes),
+  `updateInstrumentJobNoteTranscription`, and `requestInstrumentJobNoteTranscription`, each with `relatedId` set to
+  the note `id`.
+
 ## Deterministic UUID v3 derivations
 
 For server-keyed entities that do not carry a native local UUID on both clients, both Apple and Android derive the
@@ -188,10 +218,11 @@ Restore validators MUST check all of the following before publishing a restored 
     in `annotations` as a record whose `stepId` is null.
 20. **Transcription terms -> Projects & Protocols** (contract 1.4.0): When non-null, `projectId` MUST exist in
     `projects` and `protocolId` MUST exist in `protocols`.
+21. **Instrument job notes -> Instrument jobs** (contract 1.5.0): `instrumentJobId` MUST exist in `instrument_jobs`.
 
 ## Attachment coverage rules
 
-1. For every annotation with a non-null `attachment`:
+1. For every annotation, and every instrument job note (contract 1.5.0), with a non-null `attachment`:
    - If `attachment.origin == "pendingLocal"`, `attachments/<annotation.id>.bin` MUST exist in the payload entries.
      Missing bytes MUST fail with `missingAttachment`.
    - If `attachment.origin == "server"`, `attachments/<annotation.id>.bin` MUST either exist in the payload entries OR

@@ -40,7 +40,10 @@ const INTRODUCED_IN = {
   "notebook-checklist-progress-v1-3": "1.3.0",
   "notebook-dictation-terms-v1-4": "1.4.0",
   "notebook-dangling-transcription-term": "1.4.0",
-  "notebook-transcription-term-scope-mismatch": "1.4.0"
+  "notebook-transcription-term-scope-mismatch": "1.4.0",
+  "notebook-job-notes-v1-5": "1.5.0",
+  "notebook-dangling-job-note": "1.5.0",
+  "notebook-job-note-missing-attachment": "1.5.0"
 };
 
 function writeFixture(filePath, contents) {
@@ -62,7 +65,7 @@ function writeBin(dir, name, buf) {
   writeFixture(path.join(dir, name), buf);
 }
 
-function buildFullNotebookSources(transformTables = (tables) => tables) {
+function buildFullNotebookSources(transformTables = (tables) => tables, extraAttachments = []) {
   const ts = 1765632000000;
   const ids = {
     provenance: "10000000-0000-4000-8000-000000000001",
@@ -675,6 +678,9 @@ function buildFullNotebookSources(transformTables = (tables) => tables) {
   }));
   sources.push({ kind: "attachment", identifier: ids.annLocalPhoto, data: localPhotoBytes });
   sources.push({ kind: "attachment", identifier: ids.annServerBundled, data: serverAudioBytes });
+  for (const extra of extraAttachments) {
+    sources.push({ kind: "attachment", identifier: extra.id, data: extra.data });
+  }
 
   const metadata = {
     platform: "apple",
@@ -686,7 +692,8 @@ function buildFullNotebookSources(transformTables = (tables) => tables) {
   const expectedCounts = Object.fromEntries(Object.entries(finalTables).map(([k, v]) => [k, v.length]));
   const expectedAttachments = {
     [ids.annLocalPhoto]: sha256Hex(localPhotoBytes),
-    [ids.annServerBundled]: sha256Hex(serverAudioBytes)
+    [ids.annServerBundled]: sha256Hex(serverAudioBytes),
+    ...Object.fromEntries(extraAttachments.map((extra) => [extra.id, sha256Hex(extra.data)]))
   };
 
   return { metadata, sources, ids, expectedCounts, expectedAttachments };
@@ -880,6 +887,77 @@ function withTranscriptionTerms(tables, overrides = {}) {
   };
 }
 
+const JOB_NOTE_RECORDING_ID = "10000000-0000-4000-8000-000000000051";
+const JOB_NOTE_RECORDING_BYTES = Buffer.from("CUPCAKE_TEST_JOB_NOTE_AUDIO_V1", "utf8");
+
+function withJobNotes(tables, overrides = {}) {
+  const jobId = overrides.instrumentJobId ?? tables.instrument_jobs[0].id;
+  const ts = 1765632000000;
+  return {
+    ...tables,
+    instrument_job_notes: [
+      {
+        id: "10000000-0000-4000-8000-000000000050",
+        sourceServerId: "421",
+        sourceAnnotationServerId: "821",
+        instrumentJobId: jobId,
+        annotationType: "text",
+        text: "Samples are in the -80 freezer, rack B.",
+        role: "user",
+        order: 0,
+        scratched: false,
+        transcribed: false,
+        transcription: null,
+        language: null,
+        translation: null,
+        canEdit: true,
+        canDelete: true,
+        attachment: null,
+        createdAtUnixMs: ts,
+        createdByServerId: "7",
+        createdByUsername: "researcher"
+      },
+      {
+        id: JOB_NOTE_RECORDING_ID,
+        sourceServerId: null,
+        sourceAnnotationServerId: null,
+        instrumentJobId: jobId,
+        annotationType: "audio",
+        text: "",
+        role: "staff",
+        order: 1,
+        scratched: false,
+        transcribed: true,
+        transcription: "WEBVTT\n\n00:00:00.000 --> 00:00:04.000\nRan with the 60 min gradient.",
+        language: "en",
+        translation: null,
+        canEdit: true,
+        canDelete: true,
+        attachment: { id: JOB_NOTE_RECORDING_ID, origin: "pendingLocal", fileExtension: "m4a" },
+        createdAtUnixMs: ts + 1,
+        createdByServerId: null,
+        createdByUsername: null
+      }
+    ],
+    pending_operations: [
+      ...tables.pending_operations,
+      {
+        id: "10000000-0000-4000-8000-000000000052",
+        sourcePlatform: "apple",
+        operation: "createInstrumentJobFileNote",
+        targetKind: "local",
+        relatedId: JOB_NOTE_RECORDING_ID,
+        payloadBase64: null,
+        sourceState: "pending",
+        dispatch: "paused",
+        retryCount: 0,
+        createdAtUnixMs: ts + 2,
+        sequence: "4"
+      }
+    ]
+  };
+}
+
 function generate() {
   const nodeVectorBytes = Buffer.from(NODE_VECTOR_B64, "base64");
   const androidEnvelopeBytes = Buffer.from(ANDROID_ENVELOPE_B64, "base64");
@@ -1040,6 +1118,57 @@ function generate() {
     encryptEnvelope(packPayload(mismatchedTerm.metadata, mismatchedTerm.sources), TEST_PASSPHRASE, {
       salt: FIXED_SALT,
       noncePrefix: Buffer.from("d6d1d2d3d4d5d6d7", "hex")
+    })
+  );
+
+  const jobNoteRecording = [{ id: JOB_NOTE_RECORDING_ID, data: JOB_NOTE_RECORDING_BYTES }];
+  const jobNotes = buildFullNotebookSources(
+    (tables) => withJobNotes(withTranscriptionTerms(withChecklistProgress(withBenchValues(withAuthorship(tables))))),
+    jobNoteRecording
+  );
+  writeBin(
+    POS_DIR,
+    "notebook-job-notes-v1-5.cupcakebackup",
+    encryptEnvelope(packPayload(jobNotes.metadata, jobNotes.sources), TEST_PASSPHRASE, {
+      salt: FIXED_SALT,
+      noncePrefix: Buffer.from("c5c1c2c3c4c5c6c7", "hex")
+    })
+  );
+  writeFixture(
+    path.join(POS_DIR, "notebook-job-notes-v1-5.expected.json"),
+    JSON.stringify(
+      {
+        recordSchemaVersion: 1,
+        platform: "apple",
+        recordCounts: jobNotes.expectedCounts,
+        attachmentsSha256: jobNotes.expectedAttachments,
+        excludedAttachments: jobNotes.metadata.excludedAttachments
+      },
+      null,
+      2
+    ) + "\n"
+  );
+
+  const danglingJobNote = buildFullNotebookSources(
+    (tables) => withJobNotes(tables, { instrumentJobId: "10000000-0000-4000-8000-000000000097" }),
+    jobNoteRecording
+  );
+  writeBin(
+    NEG_DIR,
+    "notebook-dangling-job-note.cupcakebackup",
+    encryptEnvelope(packPayload(danglingJobNote.metadata, danglingJobNote.sources), TEST_PASSPHRASE, {
+      salt: FIXED_SALT,
+      noncePrefix: Buffer.from("d7d1d2d3d4d5d6d7", "hex")
+    })
+  );
+
+  const unbundledJobNote = buildFullNotebookSources((tables) => withJobNotes(tables));
+  writeBin(
+    NEG_DIR,
+    "notebook-job-note-missing-attachment.cupcakebackup",
+    encryptEnvelope(packPayload(unbundledJobNote.metadata, unbundledJobNote.sources), TEST_PASSPHRASE, {
+      salt: FIXED_SALT,
+      noncePrefix: Buffer.from("d8d1d2d3d4d5d6d7", "hex")
     })
   );
 
@@ -1269,7 +1398,7 @@ function generate() {
   );
 
   const catalog = {
-    contractVersion: "1.4.0",
+    contractVersion: "1.5.0",
     envelopeVersion: 1,
     payloadVersion: 1,
     recordSchemaVersion: 1,
@@ -1350,6 +1479,13 @@ function generate() {
         file: "positive/notebook-dictation-terms-v1-4.cupcakebackup",
         passphrase: TEST_PASSPHRASE,
         expectedFile: "positive/notebook-dictation-terms-v1-4.expected.json"
+      },
+      {
+        id: "notebook-job-notes-v1-5",
+        kind: "notebook",
+        file: "positive/notebook-job-notes-v1-5.cupcakebackup",
+        passphrase: TEST_PASSPHRASE,
+        expectedFile: "positive/notebook-job-notes-v1-5.expected.json"
       }
     ],
     negative: [
@@ -1499,6 +1635,20 @@ function generate() {
         file: "negative/notebook-transcription-term-scope-mismatch.cupcakebackup",
         passphrase: TEST_PASSPHRASE,
         expectedError: "malformedBackup"
+      },
+      {
+        id: "notebook-dangling-job-note",
+        kind: "notebook",
+        file: "negative/notebook-dangling-job-note.cupcakebackup",
+        passphrase: TEST_PASSPHRASE,
+        expectedError: "danglingReference"
+      },
+      {
+        id: "notebook-job-note-missing-attachment",
+        kind: "notebook",
+        file: "negative/notebook-job-note-missing-attachment.cupcakebackup",
+        passphrase: TEST_PASSPHRASE,
+        expectedError: "missingAttachment"
       }
     ]
   };

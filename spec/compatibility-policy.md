@@ -36,7 +36,8 @@ table with `unsupportedRecordType`, which the core guarantee allows, and still r
 `v1.1.0` added the authorship fields described in `records-v1.md`. `v1.2.0` added `metadata_tables.sessionAnnotationId`
 for tables owned by a session annotation. `v1.3.0` added optional `sessions.completedStepIds` and
 `sessions.completedStepReagentIds` for device-local Bench Mode checklist progress. `v1.4.0` added the optional
-`transcription_terms` table for dictation terms.
+`transcription_terms` table for dictation terms. `v1.5.0` added the optional `instrument_job_notes` table for the notes
+that a job's requester and core staff add to an instrument job.
 
 ## Introducing version 2 or later
 
